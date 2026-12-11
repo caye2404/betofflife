@@ -1,0 +1,13 @@
+'use strict';
+const KEY='betofflife-academy-v1';
+const $=id=>document.getElementById(id);
+function normalize(raw){const x=raw&&typeof raw==='object'?raw:{};const lang=Object.hasOwn(ACADEMY,x.lang)?x.lang:'es';const done=Array.from({length:12},(_,i)=>x.done?.[i]===true);const notes=Array.from({length:12},(_,i)=>typeof x.notes?.[i]==='string'?x.notes[i].slice(0,2000):'');return {lang,done,notes}}
+let state=normalize(null);try{state=normalize(JSON.parse(localStorage.getItem(KEY)||'null'))}catch{}
+try{const lang=new URLSearchParams(location.search).get('lang');if(Object.hasOwn(ACADEMY,lang))state.lang=lang}catch{}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(state));return true}catch{return false}}
+function t(k){return ACADEMY[state.lang][k]}
+function el(tag,txt){const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;return e}
+function status(ok){$('status').textContent=t(ok?'saved':'error')}
+function progress(){const n=state.done.filter(Boolean).length;$('progress').textContent=`${n} / 12`;$('bar').style.width=`${n/12*100}%`}
+function render(){document.documentElement.lang=state.lang;$('lang').value=state.lang;document.querySelectorAll('[data-a]').forEach(e=>e.textContent=t(e.dataset.a));$('modules').replaceChildren(...t('modules').map(([title,body,prompt],i)=>{const card=el('section');const h=el('h2',`${i+1}. ${title}`);const question=el('p',prompt);const label=el('label',t('prompt'));const area=el('textarea');area.id=`reflection-${i}`;label.htmlFor=area.id;area.rows=3;area.maxLength=2000;area.value=state.notes[i];area.oninput=()=>{state.notes[i]=area.value.slice(0,2000);status(persist())};const save=el('button',t('save'));save.onclick=()=>{state.notes[i]=area.value.slice(0,2000);status(persist())};const check=el('button',t(state.done[i]?'undo':'done'));check.className='secondary';check.setAttribute('aria-pressed',String(state.done[i]));check.onclick=()=>{state.done[i]=!state.done[i];check.textContent=t(state.done[i]?'undo':'done');check.setAttribute('aria-pressed',String(state.done[i]));progress();status(persist())};const row=el('div');row.className='row';row.append(save,check);card.append(h,el('p',body),question,label,area,row);return card}));progress()}
+$('lang').onchange=()=>{state.lang=$('lang').value;render();status(persist())};$('erase').onclick=()=>{if(!confirm(t('confirm')))return;const lang=state.lang;state=normalize({lang});let ok=true;try{localStorage.removeItem(KEY)}catch{ok=false}render();status(ok)};render();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
