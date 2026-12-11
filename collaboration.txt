@@ -1,0 +1,15 @@
+BetOffLife — CayeLab | Professional collaboration proposal
+
+Status: free educational development preview. No clinical team or enrolment service yet. / Beta educativa gratuita. Sin equipo clínico ni inscripción activa. / Beta educativa gratuita. Sem equipe clínica nem inscrições ativas.
+
+Mission: provide free, accessible educational recovery tools and referral pathways, without gambling advertising or mandatory accounts.
+Misión: acercar recursos educativos gratuitos y derivaciones a servicios existentes, sin publicidad de apuestas ni registro obligatorio.
+Missão: oferecer recursos educativos gratuitos e encaminhamentos, sem publicidade de apostas nem cadastro obrigatório.
+
+Roles / Áreas: clinical review / revisión clínica / revisão clínica; education / educación / educação; moderation and safeguarding / moderación y seguridad / moderação e segurança; ethical research / investigación ética / pesquisa ética.
+
+Preconditions: verify credentials and jurisdiction; appoint accountable clinical leadership; establish consent, privacy, supervision, safeguarding and crisis procedures. No claims of clinical effectiveness before evaluation. Do not send personal health information via public GitHub issues.
+Condiciones: verificar matrículas y jurisdicciones, liderazgo clínico, consentimiento, privacidad, supervisión y protocolos de seguridad y crisis. No afirmar eficacia clínica sin evaluación. No enviar información de salud por issues públicos.
+Condições: verificar credenciais e jurisdição, liderança clínica, consentimento, privacidade, supervisão e protocolos de segurança e crise. Não afirmar eficácia clínica sem avaliação. Não enviar informações de saúde por issues públicos.
+
+Reference: https://www.nice.org.uk/guidance/ng248/chapter/recommendations
