@@ -1,6 +1,6 @@
 # BetOffLife · CayeLab
 
-Free, open-source gambling recovery tools. Development preview v0.6, not a clinical treatment or emergency service.
+Free, open-source gambling recovery tools. Development preview v0.7, not a clinical treatment or emergency service.
 
 - International entrance and essential recovery tools: Spanish, English, Portuguese.
 - Academy: 12 translated exercises; advanced Spanish tools retained.
@@ -9,3 +9,6 @@ Free, open-source gambling recovery tools. Development preview v0.6, not a clini
 - Installation, offline behavior and real-device testing remain to be verified.
 
 Open `index.html` on an HTTPS static host. GitHub Pages may require activation in Settings → Pages. Do not use real sensitive data during testing.
+
+## v0.7
+Trilingual immediate-support page, copyable message to a trusted person, and deletion of known BetOffLife storage keys. Public evaluation beta; no emergency or professional service. Fixed duplicate reset control and HTML structure in recovery page. Browser/device and clinical testing still required.
