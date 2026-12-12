@@ -69,3 +69,6 @@ Shared navigation supports Escape to close the expanded menu and return focus to
 
 ### Navigation readability
 Shared menu uses scalable text and a single column on narrow screens. Browser regression checks cover 320px width and enlarged root text in all three languages; independent accessibility review remains pending.
+
+### Care readability
+Care uses scalable body and heading text, wrapping controls and reduced panel padding on narrow screens. Browser regression checks cover 320px and enlarged root text in ES/EN/PT. Physical device and screen reader review remain pending.
