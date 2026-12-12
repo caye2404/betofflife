@@ -1,6 +1,6 @@
 # BetOffLife · CayeLab
 
-Free, open-source gambling recovery tools. Development preview v0.9, not a clinical treatment or emergency service.
+Free, open-source gambling recovery tools. Development preview v0.10, not a clinical treatment or emergency service.
 
 - International entrance and essential recovery tools: Spanish, English, Portuguese.
 - Academy: 12 translated exercises; advanced Spanish tools retained.
@@ -18,3 +18,6 @@ Trilingual family education, temporary checklist (no storage), links to independ
 
 ## v0.9 — Community
 Trilingual directory of external peer-support services, planned rooms (not open), conduct rules and copyable first-conversation prompts. No posts, user accounts, storage or messaging on this page. Community architecture and safety release gates are documented in docs/community-safety.md; backend not deployed.
+
+## v0.10 — Shield
+Six-step multilingual protection plan with local checklist, free external blocking tool and regional self-exclusion resources. Not a native blocker. Checklist reports self-confirmed actions only. Added Shield key to centralized data deletion. Static test script checks local routes, cache files, JS syntax and privacy key coverage; run `node tests/static-checks.cjs`.
