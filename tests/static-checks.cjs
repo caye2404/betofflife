@@ -12,3 +12,6 @@ assert.ok(read('journey.js').includes('drafts=new Map()'));assert.ok(read('finan
 for(const p of ['index.html','welcome.html']){const h=read(p);assert.ok(h.includes('100 % gratis. Siempre.'));assert.ok(h.indexOf('id="free-title"')<h.indexOf('id="needs-title"'));}for(const s of ['100% free. Always.','100% grátis. Sempre.'])assert.ok(read('welcome.js').includes(s));console.log('Free access pledge visible in three languages');
 
 for(const p of ['index.html','welcome.html']){const h=read(p);assert.ok(h.indexOf('id="free-title"')<h.indexOf('id="quiet-title"'));assert.ok(h.indexOf('id="quiet-title"')<h.indexOf('<details class="quiet-more"'));assert.ok(h.includes('Sin abonos, sin publicidad, sin tarjeta.'));assert.ok(h.includes('class="cta quiet-primary" data-route="sos"'));}console.log('Quiet entry and progressive disclosure checked');
+
+const longTitle='Protegé tu próxima decisión. '.repeat(8)+'🌱';const folded=reminders.calendar(['08:00'],7,new Date(2026,11,11,12,0),'id',longTitle,'Texto, con; signos');for(const line of folded.split('\r\n'))assert.ok(Buffer.byteLength(line,'utf8')<=75);assert.ok(folded.replace(/\r\n /g,'').includes('SUMMARY:'+longTitle));assert.ok(folded.includes('DESCRIPTION:Texto\\, con\\; signos'));console.log('Calendar UTF-8 folding and escaping checked');
+

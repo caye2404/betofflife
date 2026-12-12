@@ -60,3 +60,6 @@ Local data reset broadcasts a non-personal reset marker to other tabs. Persisten
 
 ## Free access commitment
 BetOffLife commits to keeping its own tools 100% free for life, without subscriptions, premium features or advertising. External services have their own terms. This is a project commitment, not a guarantee of perpetual hosting.
+
+### Calendar compatibility
+Calendar export folds long UTF-8 content lines to at most 75 octets without splitting Unicode characters (RFC 5545 section 3.1). Regression checks cover unfolding and escaping. Device import remains unverified.
