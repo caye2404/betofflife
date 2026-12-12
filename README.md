@@ -57,3 +57,6 @@ Preserve unsaved Journey drafts in memory while changing activity or language; r
 
 ## v0.22 — Local reset protection
 Local data reset broadcasts a non-personal reset marker to other tabs. Persistent recovery, Academy, Shield, Journey and legacy tools guard writes against a newer reset, and reload on reset or restored visibility. Marker stores only a reset timestamp/random identifier; it is not an activity log. Calendar alerts, external subscriptions and other devices are not erased. Best effort across tabs, not an atomic distributed erase or secure disk deletion. Added cross-tab browser tests, pending CI. v0.21 browser and static checks passed: https://github.com/caye2404/betofflife/actions/runs/48915374860 .
+
+## Free access commitment
+BetOffLife commits to keeping its own tools 100% free for life, without subscriptions, premium features or advertising. External services have their own terms. This is a project commitment, not a guarantee of perpetual hosting.
