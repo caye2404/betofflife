@@ -1,6 +1,6 @@
 # BetOffLife · CayeLab
 
-Free, open-source gambling recovery tools. Development preview v0.13, not a clinical treatment or emergency service.
+Free, open-source gambling recovery tools. Development preview v0.14, not a clinical treatment or emergency service.
 
 - International entrance and essential recovery tools: Spanish, English, Portuguese.
 - Academy: 12 translated exercises; advanced Spanish tools retained.
@@ -30,3 +30,6 @@ Shared localized navigation on ten existing international pages and the new inst
 
 ## v0.13 — My space
 Read-only local dashboard combining Journey, Academy, Shield and international recovery metrics in ES/EN/PT. No new storage, analytics or network transfer. Metrics are self-recorded, not clinical indicators. Dashboard parser tests cover absent, malformed, future, bounded and inaccessible records. Browser testing remains pending.
+
+## v0.14 — Finance
+Educational monthly budget and optional debt inventory in ES/EN/PT. Amounts are calculated as integer cents. No persistence of financial inputs, no bank integrations, no currency conversion, no personalised debt repayment recommendations. External independent resources identified by jurisdiction. Tests cover invalid values, exact arithmetic, and deficits.
