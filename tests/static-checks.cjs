@@ -15,3 +15,5 @@ for(const p of ['index.html','welcome.html']){const h=read(p);assert.ok(h.indexO
 
 const longTitle='Protegé tu próxima decisión. '.repeat(8)+'🌱';const folded=reminders.calendar(['08:00'],7,new Date(2026,11,11,12,0),'id',longTitle,'Texto, con; signos');for(const line of folded.split('\r\n'))assert.ok(Buffer.byteLength(line,'utf8')<=75);assert.ok(folded.replace(/\r\n /g,'').includes('SUMMARY:'+longTitle));assert.ok(folded.includes('DESCRIPTION:Texto\\, con\\; signos'));console.log('Calendar UTF-8 folding and escaping checked');
 
+
+const maskable=manifest.icons.find(i=>i.purpose==='maskable');assert.ok(maskable);assert.equal(maskable.sizes,'512x512');assert.equal(maskable.type,'image/svg+xml');assert.ok(read('sw.js').includes("'./"+maskable.src+"'"));assert.ok(read(maskable.src).includes('width="512" height="512" fill="#b9f2d0"'));assert.ok(read(maskable.src).includes('scale(.7)'));console.log('Maskable icon and offline asset checked');
