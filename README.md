@@ -63,3 +63,6 @@ BetOffLife commits to keeping its own tools 100% free for life, without subscrip
 
 ### Calendar compatibility
 Calendar export folds long UTF-8 content lines to at most 75 octets without splitting Unicode characters (RFC 5545 section 3.1). Regression checks cover unfolding and escaping. Device import remains unverified.
+
+### Keyboard navigation
+Shared navigation supports Escape to close the expanded menu and return focus to its summary. Browser regression checks cover keyboard opening, tabbing and closing in all three languages. Full accessibility review remains pending.
