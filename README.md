@@ -72,3 +72,6 @@ Shared menu uses scalable text and a single column on narrow screens. Browser re
 
 ### Care readability
 Care uses scalable body and heading text, wrapping controls and reduced panel padding on narrow screens. Browser regression checks cover 320px and enlarged root text in ES/EN/PT. Physical device and screen reader review remain pending.
+
+### Offline root entry
+The scoped site root now falls back to the cached index page when offline, including language query parameters. Unknown paths retain the offline error response. Browser regression covers ES/EN/PT root entry after cache installation.
