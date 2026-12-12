@@ -1,6 +1,6 @@
 # BetOffLife · CayeLab
 
-Free, open-source gambling recovery tools. Development preview v0.21, not a clinical treatment or emergency service.
+Free, open-source gambling recovery tools. Development preview v0.22, not a clinical treatment or emergency service.
 
 - International entrance and essential recovery tools: Spanish, English, Portuguese.
 - Academy: 12 translated exercises; advanced Spanish tools retained.
@@ -54,3 +54,6 @@ Six situation-based entrance routes before the institutional introduction, in ES
 
 ## v0.21 — Release quality
 Preserve unsaved Journey drafts in memory while changing activity or language; retain explicit save requirement. Lock finance currency while amounts or debts are present to prevent accidental relabeling. Shared navigation includes the new human-first tools. Added Chromium browser smoke workflow and launch gates in docs/release-checklist.md. Browser results pending; real device and professional review still required.
+
+## v0.22 — Local reset protection
+Local data reset broadcasts a non-personal reset marker to other tabs. Persistent recovery, Academy, Shield, Journey and legacy tools guard writes against a newer reset, and reload on reset or restored visibility. Marker stores only a reset timestamp/random identifier; it is not an activity log. Calendar alerts, external subscriptions and other devices are not erased. Best effort across tabs, not an atomic distributed erase or secure disk deletion. Added cross-tab browser tests, pending CI. v0.21 browser and static checks passed: https://github.com/caye2404/betofflife/actions/runs/48915374860 .

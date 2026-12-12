@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id);
 function normalize(raw){const x=raw&&typeof raw==='object'?raw:{};const lang=Object.hasOwn(ACADEMY,x.lang)?x.lang:'es';const done=Array.from({length:12},(_,i)=>x.done?.[i]===true);const notes=Array.from({length:12},(_,i)=>typeof x.notes?.[i]==='string'?x.notes[i].slice(0,2000):'');return {lang,done,notes}}
 let state=normalize(null);try{state=normalize(JSON.parse(localStorage.getItem(KEY)||'null'))}catch{}
 try{const lang=new URLSearchParams(location.search).get('lang');if(Object.hasOwn(ACADEMY,lang))state.lang=lang}catch{}
-function persist(){try{localStorage.setItem(KEY,JSON.stringify(state));return true}catch{return false}}
+function persist(){try{window.BetOffLifePrivacy.guard();localStorage.setItem(KEY,JSON.stringify(state));return true}catch{return false}}
 function t(k){return ACADEMY[state.lang][k]}
 function el(tag,txt){const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;return e}
 function status(ok){$('status').textContent=t(ok?'saved':'error')}
