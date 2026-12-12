@@ -14,3 +14,5 @@ People first, technology second. These principles describe the product, not the 
 
 These principles apply to future development, translations, design reviews and automated contributions.
 Design explicitly for the immediate aftermath of gambling losses and threatened essential needs. Make a short, concrete, privacy-preserving pathway available from the landing page and urgent-help module. Avoid displaying gambling loss figures as motivational scores or pressuring people to disclose finances.
+
+Reminders must be optional, adjustable, nonjudgmental and easy to stop. Use discreet lock-screen text by default. Avoid constant unsolicited alerts, urgency manipulation, shame or streak pressure. Never imply that reminder delivery, clinical effectiveness or background monitoring is guaranteed.
