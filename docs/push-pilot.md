@@ -1,0 +1,12 @@
+# Web Push pilot — not deployed
+
+The static site cannot schedule Web Push by itself. This repo includes a separate, private pilot Node 22+ service, using SQLite and web-push. It is NOT running, and public activation is disabled in push-config.js. No keys or real subscriptions in git.
+
+Deployment requirements:
+- Dedicated HTTPS host with durable private storage, reverse proxy forwarding only /config, /subscribe, /unsubscribe to loopback 8080, request size/rate limits and TLS.
+- Install pinned web-push dependency; generate and review a lockfile using npm install in the server directory, run npm audit and npm test. Generate VAPID keys using npx web-push generate-vapid-keys. Set VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT (valid contact URI), PILOT_CODE (random 24+ chars), PUSH_DB (private filesystem path), APP_ORIGIN, PORT. Never put private values in source or browser. Configure only the verified HTTPS base URL in push-config.js.
+- Backend stores browser endpoint, encryption keys, time zone, language, times, expiry and hash of a random deletion token. No financial/health fields. Use private database permissions, encrypted disk and short retention; avoid request body logs. 100-device pilot cap, explicit code, provider allowlist; not ready for anonymous public registration.
+- Expired or invalid subscriptions removed; minute-level best effort, no missed-alert replay, no delivery guarantee. Test activation, schedule, time zone, revocation, expiry, duplicate handling, permissions, rate limits, browser shutdown, Android, installed iOS app and desktop. Review DST fallback duplicate handling and at-most-once behavior under worker restart. Review proxy and abuse controls before pilot; no clinical or emergency use.
+- Deletion via Reminders disables browser subscription and requests remote removal; if remote deletion fails, retry with retained deletion token. Local record deletion is separate and does not claim to delete remote subscription. For public release, require integrated deletion, privacy policy, security review, monitoring and verified end-to-end delivery. No paid infrastructure or other project databases without approval.
+
+References: https://developer.mozilla.org/en-US/docs/Web/API/Push_API ; https://github.com/web-push-libs/web-push

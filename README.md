@@ -1,6 +1,6 @@
 # BetOffLife · CayeLab
 
-Free, open-source gambling recovery tools. Development preview v0.18, not a clinical treatment or emergency service.
+Free, open-source gambling recovery tools. Development preview v0.19, not a clinical treatment or emergency service.
 
 - International entrance and essential recovery tools: Spanish, English, Portuguese.
 - Academy: 12 translated exercises; advanced Spanish tools retained.
@@ -45,3 +45,6 @@ A multilingual, session-only plan for times when money becomes available: barrie
 
 ## v0.18 — Reminders
 Twelve original supportive messages in three languages, rotating daily or manually. Opt-in recurring calendar export (up to three daily times, 7/30/90 days) with neutral alert titles and local generation; calendar import and alerts must be checked by the user. Browser notification test uses permission and service worker. No push server or guaranteed closed-app reminders. No stored reminder preferences or personal data collected.
+
+## v0.19 — Web Push pilot implementation (not deployed)
+Server, browser subscription and service worker receiver, capped private pilot with neutral notifications, expiry, opt-out and schedule validation. Activation remains disabled until isolated HTTPS hosting, keys and end-to-end security/delivery checks are completed. See docs/push-pilot.md. No live subscriptions or credentials.
