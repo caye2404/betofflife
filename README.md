@@ -45,3 +45,6 @@ A multilingual, session-only plan for times when money becomes available: barrie
 
 ## v0.18 — Reminders
 Twelve original supportive messages in three languages, rotating daily or manually. Opt-in recurring calendar export (up to three daily times, 7/30/90 days) with neutral alert titles and local generation; calendar import and alerts must be checked by the user. Browser notification test uses permission and service worker. No push server or guaranteed closed-app reminders. No stored reminder preferences or personal data collected.
+
+### Calendar compatibility
+Calendar export folds long UTF-8 content lines to at most 75 octets, preserving Unicode characters and escaped text. Regression checks cover unfolding and byte length. Actual calendar import remains device-dependent.
