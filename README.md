@@ -66,3 +66,6 @@ Calendar export folds long UTF-8 content lines to at most 75 octets without spli
 
 ### Keyboard navigation
 Shared navigation supports Escape to close the expanded menu and return focus to its summary. Browser regression checks cover keyboard opening, tabbing and closing in all three languages. Full accessibility review remains pending.
+
+### Navigation readability
+Shared menu uses scalable text and a single column on narrow screens. Browser regression checks cover 320px width and enlarged root text in all three languages; independent accessibility review remains pending.
