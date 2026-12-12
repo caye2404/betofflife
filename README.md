@@ -1,6 +1,6 @@
 # BetOffLife · CayeLab
 
-Free, open-source gambling recovery tools. Development preview v0.16, not a clinical treatment or emergency service.
+Free, open-source gambling recovery tools. Development preview v0.17, not a clinical treatment or emergency service.
 
 - International entrance and essential recovery tools: Spanish, English, Portuguese.
 - Academy: 12 translated exercises; advanced Spanish tools retained.
@@ -39,3 +39,6 @@ Added a multilingual, nonjudgmental welcome section and permanent human-centered
 
 ## v0.16 — After gambling
 Immediate, nonjudgmental educational pathway for people facing the aftermath of gambling losses: stop further gambling, identify essential needs, reach trusted support and prepare a realistic next step. Three languages, session-only checks and optional copyable message. No personal stories or financial inputs collected. Linked from the landing page and Care.
+
+## v0.17 — Payday protection
+A multilingual, session-only plan for times when money becomes available: barriers before payday, essential spending, alternatives, trusted support and immediate help. No financial data or dates collected, no banking access. Informed by NICE NG248 practical support and relapse prevention guidance, not clinically validated.
