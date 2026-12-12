@@ -5,8 +5,8 @@
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#10201f",
-  "theme_color": "#153b31",
+  "background_color": "#f4f7f2",
+  "theme_color": "#153d32",
   "icons": [
     {
       "src": "icon-192.png",
@@ -20,5 +20,7 @@
       "type": "image/svg+xml",
       "purpose": "any"
     }
-  ]
+  ],
+  "description": "Free educational gambling recovery tools by CayeLab.",
+  "lang": "es"
 }

@@ -1,6 +1,6 @@
 # BetOffLife · CayeLab
 
-Free, open-source gambling recovery tools. Development preview v0.11, not a clinical treatment or emergency service.
+Free, open-source gambling recovery tools. Development preview v0.12, not a clinical treatment or emergency service.
 
 - International entrance and essential recovery tools: Spanish, English, Portuguese.
 - Academy: 12 translated exercises; advanced Spanish tools retained.
@@ -24,3 +24,6 @@ Six-step multilingual protection plan with local checklist, free external blocki
 
 ## v0.11 — 90-step journey
 A self-paced educational pathway: 13 themes, 7 recurring activity formats, 90 combinations per language, 3 phases, optional local notes and completion tracking. No prescribed timeline, no streak reset, no clinical validation or promise of recovery. The pathway is informed by NICE NG248 and Gambling Help Online; original educational structure requires independent review. Added Academy navigation and centralized data deletion coverage.
+
+## v0.12 — Mobile navigation and installation
+Shared localized navigation on ten existing international pages and the new installation guide; common manifest and home screen icon. Optional browser-triggered install prompt with Android/iOS/desktop instructions. No native app or verified device installation yet. Offline cache includes the new assets; unknown offline routes no longer silently redirect to home. References: https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_installable
