@@ -1,0 +1,1 @@
+Cloudflare pilot foundation only. The dashboard health check is versioned here; schema is proposed, not applied. Run node --test push-worker/worker.test.mjs. Bind DB to dedicated D1. Do not enable cron or subscriptions until authenticated API, Web Push delivery, deletion and abuse controls are tested. No secrets in git.
