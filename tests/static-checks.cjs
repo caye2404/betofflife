@@ -17,3 +17,5 @@ const longTitle='Protegé tu próxima decisión. '.repeat(8)+'🌱';const folded
 
 
 const maskable=manifest.icons.find(i=>i.purpose==='maskable');assert.ok(maskable);assert.equal(maskable.sizes,'512x512');assert.equal(maskable.type,'image/svg+xml');assert.ok(read('sw.js').includes("'./"+maskable.src+"'"));assert.ok(read(maskable.src).includes('width="512" height="512" fill="#b9f2d0"'));assert.ok(read(maskable.src).includes('scale(.7)'));console.log('Maskable icon and offline asset checked');
+
+const png512=manifest.icons.find(i=>i.type==='image/png'&&i.sizes==='512x512'&&i.purpose==='any');assert.ok(png512);const pngBytes=fs.readFileSync(path.join(root,png512.src));assert.equal(pngBytes.subarray(0,8).toString('hex'),'89504e470d0a1a0a');assert.equal(pngBytes.readUInt32BE(16),512);assert.equal(pngBytes.readUInt32BE(20),512);assert.ok(read('sw.js').includes("'./"+png512.src+"'"));console.log('512px PNG install icon checked');
