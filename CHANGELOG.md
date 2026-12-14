@@ -1,5 +1,11 @@
 # Historial
 
+## En revisión · origen y traslado
+
+- Paquete estático por lista permitida, CSP, rutas limpias y apoyo desactivado.
+- Importación voluntaria de la copia local completa y pruebas sin conexión
+  entre orígenes. La copia de actividades sigue disponible por separado.
+
 ## En revisión · fase 1
 
 - Baja voluntaria sin token cuando el navegador todavía tiene las claves.

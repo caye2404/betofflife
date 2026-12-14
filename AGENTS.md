@@ -59,3 +59,7 @@ Nunca publicar la raíz, una compilación lab ni una preview con datos personale
 Revisar [integración y reversión](docs/origin-rollout.md). No redirigir el sitio
 de origen ni migrar registros automáticamente. No activar Sponsors, servicios,
 facturación, fusiones ni despliegues sin una decisión expresa del propietario.
+
+Para cambios de almacenamiento ejecutar tests/migration-browser.cjs. Conservar
+el exportador en el origen previo, las dos opciones de traslado y la negativa
+sin escrituras. No incorporar sesiones, suscripciones o consentimiento al archivo.
