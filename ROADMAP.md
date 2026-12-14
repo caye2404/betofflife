@@ -4,6 +4,9 @@
 El traslado completo ya tiene una prueba local entre orígenes en los tres idiomas.
 Falta validar la versión puente en una PWA anterior y el retorno en dispositivo.
 
+Se ensaya [identidad local con TLS](docs/private-lab.md). Validar códigos
+de un solo uso, revocación, límites y recuperación con el proveedor antes de abrir.
+
 **Prioridad temporal.** Suspender las funciones secundarias. A y B incluyen el modelo de amenazas y RLS local. C y D tienen implementaciones privadas de autenticación, consentimiento y privacidad. E incluye regresiones locales. F requiere revisión independiente y pruebas con proveedores reales. No activar servicios.
 Seguir el orden salvo dependencia, riesgo de seguridad o autorización de CayeLab.
 La hoja de ruta no autoriza cambios en la misión, gastos ni publicaciones.

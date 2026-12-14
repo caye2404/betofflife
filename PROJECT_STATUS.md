@@ -9,6 +9,12 @@ La rama de traslado agrega una prueba local de dos orígenes en ES, EN y PT
 con rechazo, conflicto, reintento por cuota y conservación de la fuente.
 Ver [plan y limitaciones](docs/origin-rollout.md).
 
+La [PR #21](https://github.com/caye2404/betofflife/pull/21) pasó
+[estática](https://github.com/caye2404/betofflife/actions/runs/49209059933) y
+[navegador](https://github.com/caye2404/betofflife/actions/runs/49209059901).
+La rama siguiente incluye [pruebas HTTPS locales](docs/private-lab.md) con el
+SDK y datos ficticios. No hay un resultado de extremo a extremo con Google.
+
 ## Registro inicial de la rama de avisos
 
 Fase 1 en revisión. Base de trabajo [PR #15](https://github.com/caye2404/betofflife/pull/15)

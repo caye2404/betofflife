@@ -20,7 +20,11 @@ export function preview(dir) {
     if (pair) headers[pair[1]] = pair[2];
   }
   return createServer((req, res) => {
-    const url = new URL(req.url, 'http://127.0.0.1');
+    const url = URL.parse(req.url, 'http://127.0.0.1');
+    if (!url || url.origin !== 'http://127.0.0.1' || !req.url.startsWith('/')) {
+      res.writeHead(400, headers);
+      return res.end();
+    }
     let name = url.pathname.slice(1) || 'index';
     if (!/^[-a-z0-9]+(?:\.[a-z]+)?$/.test(name) || req.method !== 'GET') {
       res.writeHead(404, headers);
