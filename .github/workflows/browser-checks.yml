@@ -27,6 +27,7 @@ jobs:
       - run: npm ci --ignore-scripts --prefix push-worker
       - run: node tests/push-browser.cjs
       - run: node tests/privacy-browser.cjs
+      - run: node tests/journal-browser.cjs
       - run: node tests/origin-browser.cjs
       - run: node tests/migration-browser.cjs
       - run: node tests/stability-browser.cjs --from-stable

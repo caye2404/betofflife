@@ -7,14 +7,14 @@
         'Podés usar las herramientas sin cuenta. Vos decidís qué guardar y qué compartir.',
       device: 'En este navegador',
       stored:
-        'El diario, las notas, los ejercicios, el idioma y el progreso se guardan en este dispositivo sin cifrado de la app. Quien use tu perfil del navegador podría leerlos.',
+        'Podés cifrar cada diario desde su sección. Las notas, los ejercicios, el idioma y el progreso siguen sin cifrar. Usá un perfil privado.',
       download: 'Exportar registros locales',
       stepsFile: 'Descargar solo actividades completadas',
       transfer:
         'Para cambiar de dispositivo, usá el archivo de actividades. Al importar solo se agregan marcas. Guardá las descargas en un lugar privado.',
       restoreLocal: 'Restaurar mi copia local completa',
       warning:
-        'Elegí solo tu propia copia sin cifrar. Puede incluir diario, contactos y finanzas. Cerrá otras pestañas de la app. Se copiará en este navegador sin enviarla. Conservá el original y verificá el resultado.',
+        'Elegí solo tu propia copia. Un diario cifrado conserva su frase. Puede incluir diario, contactos y finanzas. Cerrá otras pestañas de la app. Se copiará en este navegador sin enviarla. Conservá el original y verificá el resultado.',
       conflict:
         'Hay progreso distinto. No se escribió nada. Podés sumar solo las actividades con su archivo.',
       restored:
@@ -80,14 +80,14 @@
         'Use the tools without an account. You choose what to save and share.',
       device: 'In this browser',
       stored:
-        'Your journal, notes, exercises, language and progress are stored on this device without app encryption. Anyone using your browser profile may read them.',
+        'You can encrypt each journal in its own section. Notes, exercises, language and progress remain unencrypted. Use a private profile.',
       download: 'Export local records',
       stepsFile: 'Download completed steps only',
       transfer:
         'To switch devices, use the steps file. Import only adds completions. Keep downloads private.',
       restoreLocal: 'Restore my full local backup',
       warning:
-        'Choose only your own unencrypted backup. It may include journal entries, contacts and finances. Close other app tabs. Data stays in this browser. Keep the original and check the result.',
+        'Choose only your own backup. An encrypted journal still needs its phrase. It may include journal entries, contacts and finances. Close other app tabs. Data stays in this browser. Keep the original and check the result.',
       conflict:
         'Different progress found. Nothing was written. You can add completed steps using the steps file.',
       restored:
@@ -153,14 +153,14 @@
         'Use as ferramentas sem conta. Você decide o que guardar e compartilhar.',
       device: 'Neste navegador',
       stored:
-        'Diário, notas, exercícios, idioma e progresso ficam neste dispositivo sem criptografia do app. Quem usar seu perfil do navegador poderá ler esses dados.',
+        'Você pode criptografar cada diário na própria seção. Notas, exercícios, idioma e progresso continuam sem criptografia. Use um perfil privado.',
       download: 'Exportar registros locais',
       stepsFile: 'Baixar apenas atividades concluídas',
       transfer:
         'Para trocar de dispositivo, use o arquivo de atividades. A importação só adiciona conclusões. Guarde os arquivos em local privado.',
       restoreLocal: 'Restaurar minha cópia local completa',
       warning:
-        'Escolha apenas sua própria cópia sem criptografia. Ela pode incluir diário, contatos e finanças. Feche outras abas do app. Os dados ficam neste navegador. Guarde o original e confira o resultado.',
+        'Escolha apenas sua própria cópia. Um diário criptografado continua exigindo a frase. Ela pode incluir diário, contatos e finanças. Feche outras abas do app. Os dados ficam neste navegador. Guarde o original e confira o resultado.',
       conflict:
         'Há progresso diferente. Nada foi gravado. Você pode adicionar as atividades com o arquivo de atividades.',
       restored:
@@ -377,6 +377,7 @@
     const shape = (fields) => (v) =>
       exact(v, Object.keys(fields)) &&
       Object.entries(fields).every(([k, check]) => check(v[k]));
+    const journal = check => v => list(check)(v) || window.BetOffLifeJournal.envelope(v);
     const legacy = {
       last: text,
       daily: text,
@@ -397,7 +398,7 @@
           passed: bool,
         }),
       ),
-      journal: list(shape({ date, mood: text, note: text })),
+      journal: journal(shape({ date, mood: text, note: text })),
       done: list(shape({ id: integer, date, note: text })),
       slips: list(shape({ date })),
       thoughtRecords: list(
@@ -435,7 +436,7 @@
         checks: list(bool, 4),
         person: text,
         action: text,
-        journal: list(shape({ text, date, mood: (v) => integer(v) && v < 6 })),
+        journal: journal(shape({ text, date, mood: (v) => integer(v) && v < 6 })),
       }),
       'betofflife-academy-v1': shape({
         lang,
