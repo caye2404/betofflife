@@ -1,4 +1,5 @@
 # Web Push pilot — not deployed
+The Cloudflare implementation is in [push-worker](../push-worker/README.md). Its private pilot is disabled by default. The instructions below describe the separate Node service.
 
 The static site cannot schedule Web Push by itself. This repo includes a separate, private pilot Node 22+ service, using SQLite and web-push. It is NOT running, and public activation is disabled in push-config.js. No keys or real subscriptions in git.
 
