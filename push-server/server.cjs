@@ -12,6 +12,8 @@ const http = require('node:http'),
     record,
     recoveryEndpoint,
     matchesDevice,
+    issueKey,
+    validCancel,
   } = require('./policy.cjs');
 const env = process.env,
   origin = env.APP_ORIGIN || 'https://caye2404.github.io';
@@ -123,10 +125,19 @@ const server = http.createServer(async (req, res) => {
         : reply(res, 409, { ok: false });
     }
     if (
-      ['/unsubscribe', '/pause', '/resume', '/status'].includes(req.url) &&
+      ['/unsubscribe', '/pause', '/resume', '/status', '/cancel-key'].includes(
+        req.url,
+      ) &&
       req.method === 'POST'
     ) {
       const x = await body(req);
+      if (req.url === '/unsubscribe' && x?.cancelKey !== undefined) {
+        if (!validCancel(x)) return reply(res, 400, { ok: false });
+        return reply(res, 200, {
+          ok: true,
+          removed: statements.cancel.run(hash(x.cancelKey)).changes === 1,
+        });
+      }
       if (req.url === '/unsubscribe' && x?.proof !== undefined) {
         const endpoint = recoveryEndpoint(x);
         if (!endpoint) return reply(res, 400, { ok: false });
@@ -142,6 +153,13 @@ const server = http.createServer(async (req, res) => {
       if (typeof x.token !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(x.token))
         return reply(res, 400, { ok: false });
       const id = hash(x.token);
+      if (req.url === '/cancel-key') {
+        const cancelKey = issueKey();
+        return statements.issue.run(hash(cancelKey), id, Date.now()).changes ===
+          1
+          ? reply(res, 200, { ok: true, cancelKey })
+          : reply(res, 404, { ok: false });
+      }
       if (req.url === '/status')
         return reply(res, 200, summary(statements.status.get(id, Date.now())));
       if (req.url !== '/unsubscribe')

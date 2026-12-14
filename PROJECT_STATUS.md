@@ -72,3 +72,13 @@ con respuestas externas simuladas. Chromium prueba la interfaz en tres idiomas
 con datos sintéticos y la configuración anónima. No hay evidencia de entrega de
 correo, login real de Google, backups, borrado en Supabase alojado o pruebas
 físicas de accesibilidad. Mantener la activación bloqueada.
+
+### Regresión con la clave de baja
+
+Desde la rama security/push-cancellation pasaron 298 controles estáticos, 19 pruebas
+de política y backend push, 6 de cuenta, caché y RLS, las 54 combinaciones de
+página e idioma en Chromium móvil y offline, escritorio, los tres recorridos
+push con proveedor simulado y seis escenarios del centro de privacidad a 320 px.
+Wrangler dry-run y Miniflare D1 local verificaron emisión, pausa, reanudación,
+envío simulado y baja por clave. npm audit no informó vulnerabilidades conocidas
+en account, push-server ni push-worker. Esto no reemplaza la revisión independiente.

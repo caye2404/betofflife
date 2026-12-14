@@ -30,6 +30,14 @@
 <label for="pushCode" data-push="code"></label><input type="password" id="pushCode" autocomplete="off">
 <p><button id="pushOn" data-push="on"></button></p>
 </fieldset>
-<p id="pushStatus" role="status"></p>
+<details id="cancelOptions">
+<summary data-push="backup"></summary>
+<p data-push="backupInfo"></p>
+<button id="issueKey" class="secondary" data-push="issue" hidden></button>
+<label for="cancelKey" data-push="cancelLabel"></label>
+<input type="password" autocomplete="off" id="cancelKey" maxlength="64" spellcheck="false">
+<button id="cancelRemote" class="secondary" data-push="cancelRemote"></button>
+</details>
+<p id="pushStatus"  role="status"></p>
 <a id="localPrivacy" href="care.html#privacy" data-push="privacy"></a>
 </div></section><section><h2 data-r="test"></h2><p data-r="testNote"></p><button id="test" data-r="test"></button><p id="testStatus" role="status"></p></section><section><a id="help" class="btn urgent" href="care.html" data-r="help"></a></section><footer><p data-r="privacy"></p><a id="home" href="index.html" data-r="home"></a></footer></main><script src="reminder-data.js"></script><script src="reminders.js"></script><script src="push-config.js"></script><script src="push-client.js"></script><script src="shell.js"></script></body></html>

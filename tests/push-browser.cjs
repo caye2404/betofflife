@@ -212,6 +212,32 @@ async function check(browser, worker, lang) {
     await page.evaluate(() => localStorage.getItem('betofflife-journey-v1')),
     'preserve',
   );
+  await page.fill('#pushCode', env.PILOT_CODE);
+  await page.selectOption('#pushDays', 'ongoing');
+  await page.check('#ongoingConsent');
+  await page.click('#pushOn');
+  await page.waitForSelector('#pushPause:enabled');
+  page.on('dialog', (d) => d.accept());
+  await page.click('#cancelOptions summary');
+  const download = page.waitForEvent('download');
+  await page.click('#issueKey');
+  const backup = readFileSync(await (await download).path(), 'utf8');
+  assert.match(backup, /^[a-f0-9]{64}$/);
+  await page.evaluate(() => {
+    localStorage.removeItem('betofflife-push-token-v1');
+    localStorage.removeItem('mock-sub');
+  });
+  await page.reload();
+  await page.locator('#cancelOptions').evaluate((d) => (d.open = true));
+  await page.fill('#cancelKey', backup);
+  await page.click('#cancelRemote');
+  await page.waitForSelector('#cancelRemote:enabled');
+  assert.equal(db.prepare('select count(*) n from subscriptions').get().n, 0);
+  assert.equal(await page.inputValue('#cancelKey'), '');
+  assert.equal(
+    await page.evaluate(() => localStorage.getItem('betofflife-journey-v1')),
+    'preserve',
+  );
   assert.deepEqual(errors, []);
   await context.close();
   db.close();

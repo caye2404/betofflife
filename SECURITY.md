@@ -49,3 +49,8 @@ El rol de servicio puede omitir RLS. No utilizarlo para sincronización.
 GitHub Pages no permite configurar libremente encabezados de seguridad ni
 aislar rutas como orígenes. Evaluar Cloudflare Pages en un subdominio exclusivo
 con encabezados y proxy dedicado, previa revisión de cuotas gratuitas.
+
+La rama de baja independiente añade una tercera vía opcional para registros sin
+acceso al navegador. Proteger cancel.txt como una credencial. Ver el
+[procedimiento de baja](docs/architecture.md). Si no se generó o se perdieron
+todas las vías, la suscripción pausada podría quedar sin reclamar.

@@ -13,7 +13,7 @@ potencial, no incidentes observados.
 | Alta | Autenticación mal configurada podría exponer secretos por retornos, errores o telemetría. | Origen fijo, PKCE del proveedor, sin tokens en JS, registros sin consulta, cuerpos ni cookies. Revisar también CDN y proxy. |
 | Alta | Datos de salud inferidos de una cuenta o de su uso. | Consentimiento separado, evaluar impacto y transferencias antes de habilitar. |
 | Media | La búsqueda global de caché podía recuperar respuestas ajenas en navegación sin conexión. | Corregido con lista de recursos y consultas de idioma delimitadas. Prueba account/cache.test.mjs. |
-| Media | Pérdida de las dos capacidades push, especialmente en pausa. | Baja por token o navegador en #15. Falta vía independiente para quien pierde ambos. Nunca buscar por identidad. |
+| Media | Pérdida de las dos capacidades push, especialmente en pausa. | Token, navegador o clave externa opcional. Persiste el riesgo si se pierden todas. Nunca buscar por identidad. |
 | Media | Avisos en tránsito y metadatos del sistema pueden identificar la app. | Mensaje discreto, TTL acotado. Revisar físicamente Android e iOS. |
 | Media | HTML histórico con código inline impide una CSP global estricta inmediata. | Aplicar CSP estricta al nuevo centro. Migrar páginas gradualmente y probar encabezados en un origen aislado. |
 | Media | Dependencias y acciones de terceros pueden cambiar. | Lockfiles, instalación sin scripts, CI de lectura, revisar avisos y fijar acciones por SHA antes de liberar. |
