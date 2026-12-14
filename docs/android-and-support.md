@@ -44,7 +44,10 @@ beneficios, rankings, recordatorios de pago ni niveles premium.
 2. Solo con aprobación del titular, solicitar el perfil de caye2404 en GitHub
    Sponsors. Describir el destino voluntario y gratuito del apoyo. Comprobar
    en ventana privada que https://github.com/sponsors/caye2404 corresponde al
-   proyecto y admite apoyo antes de habilitarlo. No se comprobó su elegibilidad.
+   proyecto y admite apoyo antes de habilitarlo. El 14 de diciembre de 2026 la
+   página pública respondió HTTP 200, identificó al creador de BetOffLife y
+   mostró las opciones mensual y única. No se comprobaron cobros, destino fiscal
+   ni estado privado de la cuenta. El enlace se mantiene apagado.
 3. Tras nueva autorización, usar BL_SPONSORS_APPROVED=yes solo para la compilación
    revisada. Aparece un enlace localizado al pie de Instalar, sin referrer, sin
    scripts de terceros ni parámetros de seguimiento. Omitir la variable para

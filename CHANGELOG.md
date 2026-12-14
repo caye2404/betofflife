@@ -1,5 +1,13 @@
 # Historial
 
+## Integración en revisión sobre #23
+
+- Se conservan Ayuda y Acabo de apostar aun sin JavaScript. Inicio, privacidad y
+  recordatorios admiten navegadores sin Object.hasOwn en el recorrido probado.
+- Se valida la actualización sin conexión tras la activación de la nueva caché.
+- Se refuerza la comprobación de identidad en el retorno OAuth y la recuperación.
+  Se impide devolver una exportación cuando la sesión vence durante la lectura.
+
 ## En revisión · origen y traslado
 
 - Paquete estático por lista permitida, CSP, rutas limpias y apoyo desactivado.

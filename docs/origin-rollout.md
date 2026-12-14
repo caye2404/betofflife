@@ -58,6 +58,12 @@ No vincular la rama principal a producción. Un enlace de preview no es privado.
   cerrando todas las pestañas de la versión previa. No forzar recarga con
   borradores. No borrar perfiles, almacenamiento, cachés de terceros ni permisos.
 
+## Estado posterior a la corrección móvil
+
+La comparación que sigue describe la base antigua. Para la integración sobre
+#23 seguir [la consolidación](consolidation.md). Usar una única revisión contra
+main. No fusionar las ocho ramas por separado ni modificar sus bases.
+
 ## Cadena verificada y futura integración
 
 | Orden | Rama de revisión | SHA al auditar | Base |

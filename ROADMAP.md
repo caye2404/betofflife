@@ -1,5 +1,12 @@
 # Prioridades de BetOffLife
 
+**Consolidación técnica de revisión.** [Registro de integración](docs/consolidation.md)
+de #15 a #22 sobre la corrección móvil #23. Antes de cualquier publicación,
+revisar el cambio completo contra main, verificar el paso de la PWA instalada a
+la nueva caché, probar ayuda en un Android físico y completar la auditoría
+independiente. Mantener cuentas y Web Push desactivados por defecto. Los ensayos
+de identidad se limitan a local hasta una decisión expresa del titular.
+
 **Infraestructura aislada.** Ensayar Pages Free, traslado local voluntario y revisión privada de identidad. Ver [integración y rollback](docs/origin-rollout.md) y [pruebas Android y apoyo opcional](docs/android-and-support.md). Pendientes el dispositivo físico, el proveedor y la autorización.
 El traslado completo ya tiene una prueba local entre orígenes en los tres idiomas.
 Falta validar la versión puente en una PWA anterior y el retorno en dispositivo.

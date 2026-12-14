@@ -67,3 +67,19 @@ todas las vías, la suscripción pausada podría quedar sin reclamar.
   borrado y revocación no garantizan la configuración de un servicio real.
   El rollback de la aplicación no recupera cuentas borradas. Mantener una revisión
   independiente previa y un plan de retención aprobado.
+
+## Controles de la rama de integración
+
+- El retorno PKCE debe pertenecer al contexto de sesión que inició el flujo.
+  Un inicio en otra pestaña que cambie la cookie invalida el retorno anterior.
+  En los flujos de correo se compara la dirección confirmada por Auth con la
+  solicitada antes de instalar la sesión o cambiar la contraseña.
+- Al terminar una lectura de estado o exportación se vuelve a verificar la
+  sesión en memoria. Si se cerró o venció durante la consulta, se responde 401
+  sin incluir datos. Se conserva la comprobación independiente de RLS.
+- Los ensayos SQL incluyen un usuario con el identificador de sesión del otro
+  y una sesión vencida. El diario y su copia sin cifrar siguen siendo locales.
+  El navegador debe protegerse como parte del entorno de confianza.
+- El cierre efectivo en varias instancias, las cuotas y los códigos de un solo
+  uso del proveedor alojado siguen pendientes. Supabase permanece en pruebas
+  locales. Ver [pasos del titular](docs/consolidation.md) antes de cualquier alta.

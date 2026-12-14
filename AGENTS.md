@@ -67,3 +67,12 @@ sin escrituras. No incorporar sesiones, suscripciones o consentimiento al archiv
 El [laboratorio de identidad](docs/private-lab.md) se prueba sin proveedor con
 npm test --prefix account. No habilitar BL_LAB_APPROVED en CI ni almacenar
 certificados o claves en el repositorio. No usar túneles hacia el laboratorio.
+
+## Consolidación desde la corrección móvil
+
+La rama integration/stability-20261214 reúne las ocho puntas de revisión sobre
+8b35378. No volver a aplicar las PR por separado encima de esa integración.
+Conservar la ayuda HTML inicial de care y after, incluso sin JavaScript, y el
+acceso móvil desde Inicio. Ejecutar tests/stability-browser.cjs --from-stable con
+el historial de Git disponible. No forzar la activación del service worker sobre
+pestañas que puedan tener borradores. Consultar [el registro](docs/consolidation.md).

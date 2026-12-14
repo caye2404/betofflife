@@ -1,5 +1,12 @@
 # Estado técnico · 2026-12-14
 
+## Consolidación de estabilidad
+
+La referencia para esta revisión es 8b3537838dadd8458498cc87164539ab2112d8b0,
+que incorpora #23. Ver [pruebas, límites y orden](docs/consolidation.md).
+Los resultados de ramas anteriores que siguen son históricos. La entrega de
+integración no representa un cambio en producción.
+
 ## Ensayos en ramas dependientes
 
 La [PR #20](https://github.com/caye2404/betofflife/pull/20) sobre #19 pasó
