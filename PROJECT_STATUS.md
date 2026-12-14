@@ -1,5 +1,13 @@
 # Estado técnico · 2026-12-14
 
+## Identidad sobre la consolidación
+
+Desde a77879f se validaron 18 pruebas de cuenta, caché y RLS, más
+la [integración aislada](docs/auth-audit.md) con dos usuarios y correo local.
+También pasaron 298 controles estáticos, 19 pruebas de avisos, 54 recorridos
+móviles y offline, privacidad, migración, paquete de 19 páginas y transición
+desde #23. Google PKCE se probó con proveedor simulado. Sin activación alojada.
+
 ## Consolidación de estabilidad
 
 La referencia para esta revisión es 8b3537838dadd8458498cc87164539ab2112d8b0,

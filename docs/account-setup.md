@@ -1,5 +1,7 @@
 # Preparación de una prueba privada de identidad
 
+Primero leer [la guía de Caye](caye-auth.md). El ensayo Docker no requiere ninguna alta.
+
 Para una prueba reproducible en loopback, seguir la [variante privada](private-lab.md).
 Esta guía general corresponde a una arquitectura con proxy propio.
 
@@ -12,7 +14,9 @@ de otros clientes. No introducir secretos en GitHub, comandos, capturas ni chats
    para la prueba, por ejemplo https://bl.example.org, con la web en la raíz.
    Sustituir ese ejemplo en todos los pasos. No usar la ruta de GitHub Pages.
 2. En SQL Editor del proyecto vacío revisar y ejecutar una sola vez
-   supabase/migrations/202612140001_progress.sql. Exponer solo public para las
+   en orden las dos migraciones de supabase/migrations, primero
+   202612140001_progress.sql y luego 202612140002_session_and_erase.sql.
+   Exponer solo public para las
    dos tablas y mantener bl_private fuera de Data API. Comprobar auth.sessions,
    auth.users y los grants con dos cuentas ficticias. Si no coinciden, no habilitar.
 3. En Authentication → URL Configuration configurar Site URL con el origen exacto
@@ -20,7 +24,7 @@ de otros clientes. No introducir secretos en GitHub, comandos, capturas ni chats
    comodines. En Providers → Email activar correo, Confirm email, cambio seguro de
    correo y longitud mínima 12. Desactivar usuarios anónimos de Auth y enlace
    manual de identidades. El modo local no usa Auth.
-4. En Email Templates editar Confirm signup, Reset password y Magic Link para
+4. En Email Templates editar Confirm signup y Reset password para
    mostrar únicamente instrucciones discretas y el código {{ .Token }}. Quitar
    enlaces automáticos, seguimiento y parámetros. Configurar OTP de 6 a 10 dígitos
    con validez de cinco minutos. Revisar Rate Limits, cuotas y destinatarios
@@ -36,7 +40,8 @@ de otros clientes. No introducir secretos en GitHub, comandos, capturas ni chats
    es el callback de la app del paso 3.
 6. En el gestor de secretos del proceso Node 24 inyectar BL_ORIGIN (sin barra
    final), BL_PROJECT (REF de 20 caracteres), BL_PUBLISHABLE y BL_SECRET de
-   Settings → API Keys del proyecto de prueba. Nunca servir el directorio account
+   Settings → API Keys del proyecto de prueba. Inyectar también las cuatro
+   variables SMTP de [la variante privada](private-lab.md). Nunca servir el directorio account
    ni archivos de entorno. En la raíz ejecutar npm ci --ignore-scripts --prefix
    account y node account/start.mjs. El proceso solo escucha 127.0.0.1:8789.
 7. Servir únicamente los archivos públicos de la PWA desde el origen exclusivo.

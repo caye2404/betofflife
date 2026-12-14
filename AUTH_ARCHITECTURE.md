@@ -73,4 +73,10 @@ Los límites restringen abuso y pueden bloquear temporalmente a una persona.
 No cubren llamadas directas al proveedor. Mantener los controles del proveedor,
 límites por origen real en el borde y una revisión de accesibilidad de CAPTCHA
 antes de abrir el servicio. Pendiente medir tiempos de respuesta con identidades
-sintéticas y validar separación de propósitos de OTP en Supabase.
+sintéticas y verificar la configuración del proveedor alojado.
+
+La baja usa un código D- con 96 bits aleatorios de Node, independiente de Auth.
+El servidor guarda HMAC-SHA256 en RAM, ligado a la sesión y comparado en tiempo
+constante. El envío requiere TLS con SMTP propio. No hay alternativa con un OTP
+de recuperación. La [auditoría](docs/auth-audit.md) detalla controles, RLS,
+funciones SQL y limitaciones del piloto de una sola instancia.

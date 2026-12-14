@@ -76,3 +76,9 @@ Conservar la ayuda HTML inicial de care y after, incluso sin JavaScript, y el
 acceso móvil desde Inicio. Ejecutar tests/stability-browser.cjs --from-stable con
 el historial de Git disponible. No forzar la activación del service worker sobre
 pestañas que puedan tener borradores. Consultar [el registro](docs/consolidation.md).
+
+Para cambios de autenticación o permisos ejecutar también `npm run test:isolated --prefix account`
+en Docker local con Compose v2 y el lockfile instalado. Usar solo la red interna
+efímera, sin puertos publicados ni credenciales reales. Ver docs/auth-audit.md.
+No reemplazar la prueba independiente de baja por un código genérico de Auth.
+Mantener el diario fuera del servidor y las migraciones en orden.

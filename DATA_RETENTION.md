@@ -5,7 +5,8 @@
 | Registros locales | Hasta que la persona los borre o el navegador los descarte. Sin caducidad por progreso. La señal de borrado entre pestañas no incluye contenido. |
 | Descargas y calendarios | Bajo control del dispositivo y proveedor seleccionado. La app no puede borrar copias externas. |
 | Sesión web | 30 minutos absolutos. Flujo PKCE de cinco minutos y un solo uso. Contadores en RAM por minuto y purga periódica. Las sesiones del proveedor tienen política propia. |
-| Consentimiento y actividades | Hasta revocación del permiso para la fila de consentimiento. Las marcas previas persisten hasta borrado remoto o eliminación de la cuenta. El borrado de progreso retira primero el permiso. Si la segunda operación falla, reintentar. |
+| Consentimiento y actividades | Hasta revocación del permiso para la fila de consentimiento. Las marcas previas persisten hasta borrado remoto o eliminación de la cuenta. El borrado de progreso retira permiso y actividades en una transacción. Si falla se revierten ambos cambios. |
+| Confirmación de baja | Código aleatorio de un uso. Solo su HMAC permanece en memoria hasta cinco minutos de validez, con un máximo de cinco intentos. La estructura se descarta al reemplazar el reto o retirar la sesión. El correo puede permanecer en el buzón y el proveedor. |
 | Identidad | Supabase Auth hasta eliminación confirmada. El borrado definitivo solicita hard delete y cascade de ambas tablas. No elimina una cuenta de Google, instalaciones externas ni el estado local. |
 | Push | Plazo elegido o hasta cancelación o rechazo definitivo conocido. Una pausa no renueva ni elimina. Ver docs/architecture.md. |
 | Copias, auditoría y trazas de terceros | Sin plazo confirmado. No activar mientras no se documenten duración, región, cifrado, operadores y purga verificable de cada proveedor. |

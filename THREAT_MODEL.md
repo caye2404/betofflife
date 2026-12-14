@@ -1,5 +1,10 @@
 # Modelo de amenazas · revisión defensiva de d1711ee
 
+Actualización sobre a77879f en [auditoría de identidad](docs/auth-audit.md).
+Se distingue la prueba de eliminación del código de recuperación y se verifica
+la relación entre sesión y titular en PostgreSQL. Siguen siendo riesgos altos
+el acceso físico al perfil local y la configuración de proveedores externos.
+
 Inventario de 84 archivos de la rama de la PR #15. Revisión de flujos de datos,
 dependencias, permisos, almacenamiento, documentación y dos workflows. No hubo
 sondeo del sitio ni acceso a bases de producción. Las prioridades expresan impacto

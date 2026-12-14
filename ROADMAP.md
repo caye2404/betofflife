@@ -1,5 +1,11 @@
 # Prioridades de BetOffLife
 
+**Identidad y privacidad del PR #24.** El [ensayo aislado](docs/auth-audit.md)
+incluye Auth local, correo capturado, dos usuarios, borrado transaccional,
+revocación y recuperación. Siguen pendientes la revisión independiente,
+disponibilidad gratuita, SMTP aprobado y un ensayo autorizado con Google y
+Supabase alojado. Ver [pasos de Caye](docs/caye-auth.md).
+
 **Consolidación técnica de revisión.** [Registro de integración](docs/consolidation.md)
 de #15 a #22 sobre la corrección móvil #23. Antes de cualquier publicación,
 revisar el cambio completo contra main, verificar el paso de la PWA instalada a

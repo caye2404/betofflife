@@ -1,5 +1,14 @@
 # Seguridad y privacidad
 
+## Identidad en revisión
+
+Consultar [auditoría y límites gratuitos](docs/auth-audit.md) y
+[guía del titular](docs/caye-auth.md). El ensayo aislado usa Auth real local
+y un buzón de pruebas. No hay alta en Supabase alojado. No reutilizar el OTP
+genérico de Auth para confirmar la baja. La falta de un canal independiente
+de correo bloquea la activación de cuentas. No exponer el directorio del
+servidor ni registrar códigos, cookies, credenciales o consultas de callback.
+
 Durante la evaluación se mantiene la activación pública de Web Push deshabilitada.
 No incluir secretos, URLs de entrega, códigos, tokens, capturas de datos personales
 ni relatos en incidencias, telemetría o registros. Usar datos ficticios. Comunicar

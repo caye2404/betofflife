@@ -1,6 +1,24 @@
 # Laboratorio privado de identidad
 
-## Prueba sin servicios
+## Ensayo automático sin cuentas alojadas
+
+Con Node 24, Docker local y Compose v2 correr desde la raíz
+`npm ci --ignore-scripts --prefix account` y `npm run test:isolated --prefix account`.
+El [alcance y las dependencias](auth-audit.md) describen la red cerrada,
+el buzón de prueba y la verificación SQL. No se necesita configurar un dominio.
+
+## Correo de baja para un ensayo alojado futuro
+
+Configurar en el gestor de secretos del proceso BL_SMTP_HOST, BL_SMTP_USER,
+BL_SMTP_PASSWORD y BL_SMTP_FROM con un remitente autorizado. El transporte
+requiere TLS desde el inicio en puerto 465 y certificado válido. Puede usarse
+un servidor ya disponible sin costo, con credenciales restringidas. No usar
+las claves de Supabase ni contraseñas de cuentas personales para SMTP.
+Sin estos datos el servidor de cuentas alojadas rechaza el arranque. La web
+anónima y el laboratorio Docker son independientes. No conectar servidores
+reales sin la autorización del titular.
+
+## Batería de SDK y HTTPS sin servicios
 
 En Linux con Node 24, sh, OpenSSL y /dev/stdin, ejecutar desde la raíz
 
@@ -34,7 +52,8 @@ revocación efectiva en un proveedor alojado.
    El navegador no carga un SDK de Google y este ensayo no necesita orígenes JS
    autorizados. No usar comodines ni añadir hosts públicos al laboratorio.
 3. En lugar de los pasos 6 y 7 usar infra/lab.mjs. Inyectar BL_PROJECT,
-   BL_PUBLISHABLE y BL_SECRET del mismo proyecto mediante un gestor local.
+   BL_PUBLISHABLE y BL_SECRET del mismo proyecto y las variables SMTP de arriba
+   mediante un gestor local.
    BL_LAB_CERT y BL_LAB_KEY deben ser rutas absolutas externas al repositorio
    con acceso restringido al operador. Verificar la referencia de proyecto en
    el panel antes de iniciar. El formato de las claves no acredita su pertenencia.

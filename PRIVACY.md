@@ -1,5 +1,10 @@
 # Mi privacidad · borrador para revisión
 
+**Equipos compartidos.** Usá un perfil de navegador separado. Cambiar de cuenta
+no oculta el diario ni los registros del perfil actual. Si pedís eliminar tu
+cuenta, un remitente separado procesa tu dirección para enviarte un código de
+un solo uso. Nunca compartas ese código. Es distinto del de recuperación.
+
 Las herramientas esenciales son gratuitas y no requieren identificación. El centro
 privacy.html está disponible en español, inglés y portugués. La configuración
 pública tiene las cuentas y los avisos automáticos desactivados. No se instalaron

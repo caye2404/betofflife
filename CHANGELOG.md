@@ -1,5 +1,12 @@
 # Historial
 
+## Identidad y privacidad en revisión
+
+- Confirmación de baja independiente de la recuperación, ligada a la sesión.
+- Comprobación de propietario mediante RPC y borrado atómico con RLS.
+- Ensayo de dos cuentas con Supabase Auth y correo locales sin puertos públicos.
+- Advertencias de privacidad en equipos compartidos y formularios en ES, EN y PT.
+
 ## Integración en revisión sobre #23
 
 - Se conservan Ayuda y Acabo de apostar aun sin JavaScript. Inicio, privacidad y
