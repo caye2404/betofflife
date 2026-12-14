@@ -1,5 +1,16 @@
 # Estado técnico · 2026-12-14
 
+## Ensayos en ramas dependientes
+
+La [PR #20](https://github.com/caye2404/betofflife/pull/20) sobre #19 pasó
+[estática](https://github.com/caye2404/betofflife/actions/runs/49208670073) y
+[navegador](https://github.com/caye2404/betofflife/actions/runs/49208670112).
+La rama de traslado agrega una prueba local de dos orígenes en ES, EN y PT
+con rechazo, conflicto, reintento por cuota y conservación de la fuente.
+Ver [plan y limitaciones](docs/origin-rollout.md).
+
+## Registro inicial de la rama de avisos
+
 Fase 1 en revisión. Base de trabajo [PR #15](https://github.com/caye2404/betofflife/pull/15)
 en codex/cloudflare-push-pilot, 6beb853. Al comenzar, main estaba en b58d42a.
 No se modificó la otra PR abierta sobre calendario. Estos resultados corresponden

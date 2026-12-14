@@ -12,6 +12,15 @@
       stepsFile: 'Descargar solo actividades completadas',
       transfer:
         'Para cambiar de dispositivo, usá el archivo de actividades. Al importar solo se agregan marcas. Guardá las descargas en un lugar privado.',
+      restoreLocal: 'Restaurar mi copia local completa',
+      warning:
+        'Elegí solo tu propia copia sin cifrar. Puede incluir diario, contactos y finanzas. Cerrá otras pestañas de la app. Se copiará en este navegador sin enviarla. Conservá el original y verificá el resultado.',
+      conflict:
+        'Hay progreso distinto. No se escribió nada. Podés sumar solo las actividades con su archivo.',
+      restored:
+        'La copia está disponible. Revisá cada sección. Se conserva el idioma actual.',
+      partial:
+        'Copia incompleta. Conservá el original. Revisá el espacio y volvé a elegir el mismo archivo.',
       import: 'Importar actividades desde un archivo',
       eraseLocal: 'Revisar y borrar registros locales en Ayuda',
       alerts: 'Notificaciones',
@@ -75,6 +84,15 @@
       stepsFile: 'Download completed steps only',
       transfer:
         'To switch devices, use the steps file. Import only adds completions. Keep downloads private.',
+      restoreLocal: 'Restore my full local backup',
+      warning:
+        'Choose only your own unencrypted backup. It may include journal entries, contacts and finances. Close other app tabs. Data stays in this browser. Keep the original and check the result.',
+      conflict:
+        'Different progress found. Nothing was written. You can add completed steps using the steps file.',
+      restored:
+        'Backup available. Check each section. Your current language is preserved.',
+      partial:
+        'Incomplete copy. Keep the original. Check available storage and retry with the same file.',
       import: 'Import steps from file',
       eraseLocal: 'Review and erase local records in Help',
       alerts: 'Notifications',
@@ -138,6 +156,15 @@
       stepsFile: 'Baixar apenas atividades concluídas',
       transfer:
         'Para trocar de dispositivo, use o arquivo de atividades. A importação só adiciona conclusões. Guarde os arquivos em local privado.',
+      restoreLocal: 'Restaurar minha cópia local completa',
+      warning:
+        'Escolha apenas sua própria cópia sem criptografia. Ela pode incluir diário, contatos e finanças. Feche outras abas do app. Os dados ficam neste navegador. Guarde o original e confira o resultado.',
+      conflict:
+        'Há progresso diferente. Nada foi gravado. Você pode adicionar as atividades com o arquivo de atividades.',
+      restored:
+        'Cópia disponível. Confira cada seção. O idioma atual foi mantido.',
+      partial:
+        'Cópia incompleta. Guarde o original. Confira o espaço e tente de novo com o mesmo arquivo.',
       import: 'Importar atividades de um arquivo',
       eraseLocal: 'Revisar e apagar registros locais em Ajuda',
       alerts: 'Notificações',
@@ -206,7 +233,7 @@
   const enabled =
     /^[a-z0-9]{20}$/.test(project) &&
     location.protocol === 'https:' &&
-    !location.hostname.endsWith('.github.io');
+    !/(^|\.)github\.io\.?$/.test(location.hostname);
   let account = null,
     expiry,
     busy = false,
@@ -324,6 +351,152 @@
       report(t.fail);
     } finally {
       e.target.value = '';
+    }
+  };
+  // Validate the exact local backup envelope before touching storage. Never
+  // spread file data into application state or restore sessions / push keys.
+  function validateBackup(data) {
+    const record = (v) =>
+      v !== null && typeof v === 'object' && !Array.isArray(v);
+    const exact = (v, fields) =>
+      record(v) &&
+      Object.keys(v).length === fields.length &&
+      fields.every((k) => Object.hasOwn(v, k));
+    const text = (v) => typeof v === 'string';
+    const bool = (v) => typeof v === 'boolean';
+    const integer = (v) => Number.isSafeInteger(v) && v >= 0;
+    const date = (v) => text(v) && Number.isFinite(Date.parse(v));
+    const lang = (v) => ['es', 'en', 'pt'].includes(v);
+    const list = (check, length) => (a) =>
+      Array.isArray(a) &&
+      (length === undefined || a.length === length) &&
+      a.every(check);
+    const shape = (fields) => (v) =>
+      exact(v, Object.keys(fields)) &&
+      Object.entries(fields).every(([k, check]) => check(v[k]));
+    const legacy = {
+      last: text,
+      daily: text,
+      reason: text,
+      finance: text,
+      contactName: text,
+      contactPhone: text,
+      safeAction: text,
+      light: bool,
+      checks: list(integer),
+      arsenalDone: list(integer),
+      urges: list(
+        shape({
+          date,
+          trigger: text,
+          alternative: text,
+          intensity: Number.isFinite,
+          passed: bool,
+        }),
+      ),
+      journal: list(shape({ date, mood: text, note: text })),
+      done: list(shape({ id: integer, date, note: text })),
+      slips: list(shape({ date })),
+      thoughtRecords: list(
+        shape({
+          date,
+          situation: text,
+          automatic: text,
+          response: text,
+          nextAction: text,
+        }),
+      ),
+      budget: (v) =>
+        v === null ||
+        shape({
+          income: Number.isFinite,
+          essentials: Number.isFinite,
+          obligations: Number.isFinite,
+        })(v),
+      communityDraft: (v) => v === null || shape({ room: text, text })(v),
+    };
+    const rules = {
+      'volver-v01': (v) =>
+        record(v) &&
+        Object.keys(v).every(
+          (k) => Object.hasOwn(legacy, k) && legacy[k](v[k]),
+        ),
+      'volver-global-v1': shape({
+        lang,
+        country: text,
+        last: text,
+        count: integer,
+      }),
+      'betofflife-recovery-v1': shape({
+        checks: list(bool, 4),
+        person: text,
+        action: text,
+        journal: list(shape({ text, date, mood: (v) => integer(v) && v < 6 })),
+      }),
+      'betofflife-academy-v1': shape({
+        lang,
+        done: list(bool, 12),
+        notes: list(text, 12),
+      }),
+      'betofflife-shield-v1': list(bool, 6),
+      [journey]: shape({
+        done: list(bool, 90),
+        selected: (v) => integer(v) && v < 90,
+        notes: (v) =>
+          record(v) &&
+          Object.entries(v).every(
+            ([k, n]) => /^[0-9]$|^[1-8][0-9]$/.test(k) && text(n),
+          ),
+      }),
+    };
+    if (!exact(data, ['local']) || !exact(data.local, keys)) throw Error();
+    const entries = [];
+    for (const k of keys) {
+      const raw = data.local[k];
+      if (raw === null) continue;
+      if (
+        !text(raw) ||
+        !(k === 'betofflife-ui-lang' ? lang(raw) : rules[k](JSON.parse(raw)))
+      )
+        throw Error();
+      entries.push([k, raw]);
+    }
+    if (!entries.length) throw Error();
+    return entries;
+  }
+  $('restoreLocal').onchange = async (event) => {
+    const input = event.target;
+    let written = 0;
+    try {
+      const file = input.files[0];
+      if (!file) return;
+      if (file.size > 12 * 1024 * 1024) throw Error();
+      const entries = validateBackup(JSON.parse(await file.text()));
+      if (!confirmAction(t.warning)) return;
+      const restore = () => {
+        window.BetOffLifePrivacy.guard();
+        const pending = [];
+        for (const [k, raw] of entries) {
+          const current = localStorage.getItem(k);
+          if (current === null) pending.push([k, raw]);
+          else if (current !== raw && k !== 'betofflife-ui-lang')
+            return report(t.conflict);
+        }
+        for (const [k, raw] of pending) {
+          window.BetOffLifePrivacy.guard();
+          if (localStorage.getItem(k) !== null) throw Error();
+          localStorage.setItem(k, raw);
+          written++;
+        }
+        report(t.restored);
+      };
+      if (navigator.locks)
+        await navigator.locks.request('betofflife-restore', restore);
+      else restore();
+    } catch {
+      report(written ? t.partial : t.fail);
+    } finally {
+      input.value = '';
     }
   };
   $('lang').onchange = () => {

@@ -16,7 +16,11 @@ pueden observar metadatos de conexión.
   a cerrar sesiones o cancelar notificaciones.
 - **Traslado.** Descargar solo actividades y elegir ese archivo en otro dispositivo
   permite pasar del sitio Pages al origen dedicado sin compartir localStorage.
-  Solo se agregan números de actividad de 1 a 90. No se importa el diario.
+  Solo se agregan números de actividad de 1 a 90. Esta opción omite el diario.
+  La alternativa de restaurar la copia completa incluye datos privados sin cifrar
+  y pide confirmación local. Solo rellena registros ausentes. Si hay conflictos,
+  conservar ambos perfiles. Revisar el [procedimiento](docs/origin-rollout.md)
+  y guardar las descargas fuera de carpetas sincronizadas.
   Evitar edición simultánea durante la importación. El borrado local previo
   invalida pestañas antiguas mediante privacy-sync.js.
 - **Cuenta privada opcional.** Supabase Auth procesa identidad, correo y sesiones.
