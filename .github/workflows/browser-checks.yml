@@ -25,3 +25,4 @@ jobs:
       - run: node tests/push-browser.cjs
       - run: node tests/privacy-browser.cjs
       - run: node tests/origin-browser.cjs
+      - run: node tests/migration-browser.cjs

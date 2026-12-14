@@ -97,3 +97,40 @@ No ejecutar migraciones ni activar Auth, notificaciones, apoyo o comunidad al in
    para derechos y baja. No volver a un limpiador que interprete -1 como vencido.
    Con autorización, pausar envíos conservando D1, RATE_SECRET, cron de limpieza,
    gestión de claves y cancelación. Validar estado y baja antes de reanudar.
+
+## Traslado manual entre orígenes
+
+1. Antes del cambio, publicar **solo con autorización** una versión puente en
+   el sitio original que incluya Mi privacidad y ambas exportaciones. Comprobar
+   que la PWA instalada ya muestra esos botones. No asumir que main los tiene.
+   Conservar ese origen para quien necesite volver, sin iframes ni redirecciones.
+2. En el navegador y perfil originales guardar borradores y cerrar otras pestañas.
+   En Mi privacidad elegir el archivo de actividades para pasar solo marcas o la
+   copia local completa para incluir los siete registros reconocidos. Confirmar la
+   descarga a almacenamiento privado sin sincronización automática de archivos.
+   La copia completa es JSON en texto plano y puede contener el diario y contactos.
+3. Abrir directamente Mi privacidad en el origen nuevo verificado. No comenzar a
+   editar allí todavía. Se puede desconectar la red tras abrir ambas páginas.
+   Elegir el control de importación correspondiente y confirmar. No enviar el
+   archivo por correo, tickets, redes, enlaces, chats ni servicios de terceros.
+4. La copia completa admite el formato actual de personal.json hasta 12 MiB.
+   Solo escribe claves ausentes, conserva el idioma existente y omite coincidencias
+   exactas. Cualquier diferencia previa en un registro de progreso bloquea la copia
+   completa. La alternativa de actividades suma marcas sin reemplazar notas.
+   No borrar el destino para forzar el traslado. Para versiones incompatibles
+   conservar el origen y preparar un conversor revisado con datos sintéticos.
+5. localStorage carece de transacciones entre claves. Web Locks serializa
+   restauraciones compatibles, pero otras páginas pueden editar en paralelo.
+   Ante falta de espacio mantener las dos copias, cerrar otras pestañas,
+   comprobar capacidad y repetir con el mismo archivo. Verificar notas,
+   actividades, plan, finanzas y preferencias antes de depender del destino.
+   Eliminar las descargas privadas solo cuando la persona decida hacerlo.
+6. No se trasladan permisos, sesiones, claves, avisos, cuentas, cachés o
+   consentimiento. Antes de cambiar de avisos confirmar la baja remota en el
+   origen anterior. Si falla, conservar el perfil y reintentar allí. Solo con
+   una nueva elección suscribir el dispositivo en el segundo origen.
+   Ensayar también la vuelta sin sobrescribir cambios posteriores.
+
+Ejecutar `node tests/migration-browser.cjs` con Playwright y Chromium instalados.
+Usa dos puertos locales, el paquete de ensayo en ambos y datos sintéticos.
+No ensaya la versión instalada en teléfonos ni el servicio real de alojamiento.
