@@ -386,3 +386,45 @@ test('device proof can only revoke the exact subscription, including while pause
   assert.equal((await call('unsubscribe', body)).status, 403);
   assert.equal(rows().length, 1);
 });
+
+test('offline cancellation key only removes one plan and can rotate while paused', async () => {
+  const { env, call, data, rows } = setup();
+  const id = { token: data.token };
+  await call('subscribe', { ...data, days: 'ongoing', ongoing: true });
+  const other = {
+    ...data,
+    token: key(),
+    subscription: {
+      ...data.subscription,
+      endpoint: data.subscription.endpoint + '2',
+    },
+  };
+  await call('subscribe', other);
+  const first = await (await call('cancel-key', id)).json();
+  assert.equal((await call('cancel-key', { token: key() })).status, 404);
+  await call('pause', id);
+  const { cancelKey } = await (await call('cancel-key', id)).json();
+  assert.match(cancelKey, /^[a-f0-9]{64}$/);
+  assert.ok(!JSON.stringify(rows()).includes(cancelKey));
+  assert.ok(
+    !JSON.stringify(await (await call('status', id)).json()).includes(
+      'cancelHash',
+    ),
+  );
+  for (const action of ['pause', 'resume', 'status', 'cancel-key'])
+    assert.equal((await call(action, { cancelKey })).status, 400);
+  await call('subscribe', {
+    ...data,
+    days: 'ongoing',
+    ongoing: true,
+    times: ['12:00'],
+  });
+  env.PUSH_ENABLED = 'false';
+  const revoke = async (body) =>
+    (await (await call('unsubscribe', body)).json()).removed;
+  assert.equal(await revoke({ cancelKey: first.cancelKey }), false);
+  assert.equal(await revoke({ cancelKey }), true);
+  assert.equal(await revoke({ cancelKey }), false);
+  assert.equal(rows().length, 1);
+  assert.equal(rows()[0].endpoint, other.subscription.endpoint);
+});

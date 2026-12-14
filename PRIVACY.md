@@ -52,3 +52,11 @@ local antes de ampliar países. Sin certificación de cumplimiento.
   datos sensibles, derechos, transferencias y seguridad, arts. 5, 11, 18, 33 y 46.
 - [Argentina, Ley 25.326](https://www.argentina.gob.ar/normativa/nacional/ley-25326-64790/actualizacion):
   arts. 4–12 y 14–16. Revisar especialmente restricciones sobre datos sensibles.
+
+### Si perdés el dispositivo
+
+Podés guardar una clave de baja desde Recordatorios antes de perder el acceso.
+Guardala en privado, separada del dispositivo. Cualquiera que la tenga puede
+cancelar esos avisos, sin leer el plan ni el progreso. Si la reemplazás, descartá
+el archivo anterior. Si también se pierde la clave, la cuenta de correo no permite
+identificar la suscripción independiente.
