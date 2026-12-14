@@ -91,8 +91,10 @@ export function gateway(origin, provider) {
       res.writeHead(303, { Location: '/privacy.html' });
       res.end();
     };
-    const install = async (client) => {
+    const install = async (client, expectedEmail) => {
       const user = identity(await client.auth.getUser());
+      if (expectedEmail && user.email.toLowerCase() !== expectedEmail)
+        throw Error();
       if (sessions.size >= 2000) throw Error();
       const id = opaque(),
         binding = opaque();
@@ -120,6 +122,7 @@ export function gateway(origin, provider) {
           const code = path.searchParams.get('code');
           if (
             !flow ||
+            flow.sid !== sid ||
             flow.until <= Date.now() ||
             !code ||
             code.length > 512 ||
@@ -193,7 +196,7 @@ export function gateway(origin, provider) {
         )
           throw Error();
         const key = opaque();
-        flows.set(key, { client, until: Date.now() + 5 * minute });
+        flows.set(key, { client, sid, until: Date.now() + 5 * minute });
         res.setHeader('Set-Cookie', cookie(flowName, key, 300));
         return ok({ url: target.href });
       }
@@ -242,13 +245,14 @@ export function gateway(origin, provider) {
           );
           if (action === 'reset') {
             const user = identity(await auth.getUser());
+            if (user.email.toLowerCase() !== email) throw Error();
             checked(await auth.updateUser({ password }));
             invalidate(user.id);
             checked(await auth.signOut({ scope: 'global' }));
             return ok();
           }
         }
-        await install(client);
+        await install(client, email);
         return ok();
       }
       const s = sessions.get(sid);
@@ -271,6 +275,7 @@ export function gateway(origin, provider) {
         const consent = checked(
           await client.from('bl_consent').select('granted_at').eq('owner', uid),
         );
+        if (!current()) return send(401);
         return ok({
           binding,
           email: user.email,
@@ -368,6 +373,7 @@ export function gateway(origin, provider) {
         const consent = checked(
           await client.from('bl_consent').select('granted_at').eq('owner', uid),
         );
+        if (!current()) return send(401);
         return ok({
           email: user.email,
           steps: rows.map((r) => r.step),

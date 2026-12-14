@@ -51,7 +51,10 @@ async function setup(t) {
             )
           : bad();
       }
-      if (path === '/auth/v1/user') return Response.json(user);
+      if (path === '/auth/v1/user') {
+        if (init.method === 'PUT') state.passwordChanged = true;
+        return Response.json(user);
+      }
       if (path === '/auth/v1/signup' || path === '/auth/v1/recover')
         return state.duplicate ? bad() : Response.json({ user });
       if (path === '/auth/v1/logout') {
@@ -70,6 +73,10 @@ async function setup(t) {
         return Response.json(state.consent ? [{ granted_at: 'today' }] : []);
       }
       if (path === '/rest/v1/bl_steps') {
+        if (state.readStarted && init.method === 'GET') {
+          state.readStarted();
+          await state.continueRead;
+        }
         if (init.method === 'POST')
           for (const row of body) state.steps.add(row.step);
         if (init.method === 'DELETE') state.steps.clear();
@@ -288,3 +295,60 @@ test('bounded OTP challenges and proofs; OAuth rejects ambiguous and expired cal
   await call('callback?code=once', {}, stale.cookie);
   assert.ok(!s.verifier);
 });
+
+test('a late Google callback cannot replace the account opened in another tab', async (t) => {
+  const state = await setup(t);
+  const google = await state.call('google');
+  const { cookie } = await state.call('login', { email, password });
+  const callback = await state.call(
+    'callback?code=once',
+    {},
+    google.cookie + '; ' + cookie,
+  );
+  assert.equal(callback.status, 303);
+  assert.doesNotMatch(callback.cookie, /__Host-bl-session/);
+  assert.ok(!state.verifier);
+  assert.equal((await state.call('status', {}, cookie)).status, 200);
+});
+
+test('verification and recovery reject a provider response for the wrong email', async (t) => {
+  const state = await setup(t);
+  state.user.email = 'other@example.test';
+  for (const action of ['login', 'verify', 'reset']) {
+    const response = await state.call(action, { email, password, code });
+    assert.equal(response.status, 400);
+    assert.ok(!response.cookie);
+    assert.deepEqual(response.data, { ok: false });
+  }
+  assert.ok(!state.passwordChanged);
+});
+
+test(
+  'logout invalidates an export while its database request is still pending',
+  { timeout: 6000 },
+  async (t) => {
+    const state = await setup(t);
+    const { cookie } = await state.call('login', { email, password });
+    const { binding } = (await state.call('status', {}, cookie)).data;
+    const read = new Promise((resolve) => {
+      state.readStarted = resolve;
+    });
+    let resume;
+    state.continueRead = new Promise((resolve) => {
+      resume = resolve;
+    });
+    const result = state.call('export', { binding }, cookie);
+    await read;
+    try {
+      assert.equal(
+        (await state.call('logout', { binding }, cookie)).status,
+        200,
+      );
+    } finally {
+      resume();
+    }
+    const response = await result;
+    assert.equal(response.status, 401);
+    assert.deepEqual(response.data, { ok: false });
+  },
+);

@@ -36,6 +36,14 @@ test('Postgres RLS isolates verified owners, consent, revocation and deletion',a
  assert.equal(await count(),0);
  await db.exec('delete from bl_steps; insert into bl_consent default values; insert into bl_steps(step) values(3)');
  assert.equal(await count(),1);
+ // A token for B cannot use A's session, even when both are verified.
+ await db.exec(`set test.sid='${a}'`);
+ assert.equal(await count(),0);
+ await assert.rejects(db.exec('insert into bl_steps(step) values(4)'),/row-level/);
+ await db.exec(`reset role;update auth.sessions set not_after=now()-interval '1 minute' where user_id='${b}'`);
+ await login(b);
+ assert.equal(await count(),0);
+ await db.exec(`reset role;update auth.sessions set not_after=null where user_id='${b}'`);
  await login(a);assert.equal(await count(),2);
  await db.exec(`reset role; delete from auth.sessions where user_id='${a}'`);
  await login(a);assert.equal(await count(),0);
