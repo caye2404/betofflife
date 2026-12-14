@@ -63,3 +63,7 @@ facturación, fusiones ni despliegues sin una decisión expresa del propietario.
 Para cambios de almacenamiento ejecutar tests/migration-browser.cjs. Conservar
 el exportador en el origen previo, las dos opciones de traslado y la negativa
 sin escrituras. No incorporar sesiones, suscripciones o consentimiento al archivo.
+
+El [laboratorio de identidad](docs/private-lab.md) se prueba sin proveedor con
+npm test --prefix account. No habilitar BL_LAB_APPROVED en CI ni almacenar
+certificados o claves en el repositorio. No usar túneles hacia el laboratorio.

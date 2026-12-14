@@ -6,6 +6,9 @@
 - Importación voluntaria de la copia local completa y pruebas sin conexión
   entre orígenes. La copia de actividades sigue disponible por separado.
 
+- Laboratorio privado HTTPS, validación del retorno OAuth, límites de correo y
+  comprobación de sesión y titular durante la baja.
+
 ## En revisión · fase 1
 
 - Baja voluntaria sin token cuando el navegador todavía tiene las claves.

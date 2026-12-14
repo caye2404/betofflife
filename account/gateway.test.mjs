@@ -27,12 +27,12 @@ async function setup(t) {
       state.calls.push(path);
       const bad = () =>
         Response.json({ message: 'private detail ' + email }, { status: 400 });
-      const session = () =>
+      const session = (verifiedUser = user) =>
         Response.json({
           access_token: 'a.b.c',
           refresh_token: 'private-refresh',
           expires_in: 3600,
-          user,
+          user: verifiedUser,
         });
       if (path === '/auth/v1/token') {
         if (body.auth_code) state.verifier = body.code_verifier;
@@ -42,7 +42,14 @@ async function setup(t) {
       }
       if (path === '/auth/v1/verify') {
         state.type = body.type;
-        return body.token === code ? session() : bad();
+        if (state.onProof) state.onProof();
+        return body.token === code
+          ? session(
+              state.foreign
+                ? { ...user, id: '00000000-0000-4000-8000-000000000002' }
+                : user,
+            )
+          : bad();
       }
       if (path === '/auth/v1/user') return Response.json(user);
       if (path === '/auth/v1/signup' || path === '/auth/v1/recover')
@@ -205,4 +212,79 @@ test('cross-origin requests, logout, limits and shared hosting', async (t) => {
   for (let i = 0; i < 19; i++)
     await call('login', { email, password: 'wrong' });
   assert.equal((await call('login', { email, password })).status, 429);
+});
+test('per-email mail and credential limits, separate logout and minute renewal', async (t) => {
+  const s = await setup(t),
+    { call } = s;
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() });
+  for (let i = 0; i < 5; i++) {
+    const r = await call(i % 2 ? 'forgot' : 'signup', {
+      email: i % 2 ? email.toUpperCase() : email,
+      password,
+    });
+    assert.deepEqual(r.data, { ok: true });
+  }
+  assert.equal(s.calls.length, 3);
+  const { cookie } = await call('login', { email, password });
+  const { binding } = (await call('status', {}, cookie)).data;
+  for (let i = 0; i < 7; i++)
+    assert.equal(
+      (await call('login', { email: email.toUpperCase(), password: 'wrong' }))
+        .status,
+      400,
+    );
+  assert.equal((await call('login', { email, password })).status, 429);
+  assert.equal(
+    (await call('login', { email: 'second@example.test', password: 'wrong' }))
+      .status,
+    400,
+  );
+  assert.equal((await call('logout', { binding }, cookie)).status, 200);
+  t.mock.timers.tick(60001);
+  assert.equal((await call('login', { email, password })).status, 200);
+});
+test('a different owner, expired proof and expired session cannot authorize deletion', async (t) => {
+  const s = await setup(t),
+    { call } = s;
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() });
+  const { cookie } = await call('login', { email, password });
+  const { binding } = (await call('status', {}, cookie)).data;
+  const act = (action) =>
+    call(action, { binding, confirm: true, code }, cookie);
+  assert.equal((await act('challenge')).status, 200);
+  s.foreign = true;
+  assert.equal((await act('delete')).status, 400);
+  s.foreign = false;
+  s.onProof = () => t.mock.timers.tick(300001);
+  assert.equal((await act('delete')).status, 400);
+  assert.ok(!s.calls.some((p) => p.startsWith('/auth/v1/admin/')));
+  t.mock.timers.tick(1500000);
+  assert.equal((await act('status')).status, 401);
+});
+test('bounded OTP challenges and proofs; OAuth rejects ambiguous and expired callbacks', async (t) => {
+  const s = await setup(t),
+    { call } = s;
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() });
+  assert.throws(() => gateway('https://caye2404.github.io.', {}));
+  const { cookie } = await call('login', { email, password });
+  const { binding } = (await call('status', {}, cookie)).data;
+  for (let i = 0; i < 4; i++)
+    assert.equal(
+      (await call('challenge', { binding }, cookie)).status,
+      i === 3 ? 429 : 200,
+    );
+  for (let i = 0; i < 6; i++)
+    assert.equal(
+      (await call('delete', { binding, code: '000000', confirm: true }, cookie))
+        .status,
+      i === 5 ? 429 : 400,
+    );
+  assert.equal(s.calls.filter((p) => p === '/auth/v1/verify').length, 5);
+  const flow = await call('google');
+  await call('callback?code=once&code=other', {}, flow.cookie);
+  await call('callback?code=once', {}, flow.cookie);
+  const stale = await call('google');
+  t.mock.timers.tick(300001);
+  await call('callback?code=once', {}, stale.cookie);
+  assert.ok(!s.verifier);
 });
