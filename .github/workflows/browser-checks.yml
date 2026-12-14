@@ -26,3 +26,4 @@ jobs:
       - run: node tests/privacy-browser.cjs
       - run: node tests/origin-browser.cjs
       - run: node tests/migration-browser.cjs
+      - run: node tests/stability-browser.cjs

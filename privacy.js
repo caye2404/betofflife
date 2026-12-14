@@ -239,7 +239,7 @@
     busy = false,
     t;
   function draw(lang) {
-    if (!Object.hasOwn(messages, lang)) lang = 'es';
+    if (!Object.prototype.hasOwnProperty.call(messages, lang)) lang = 'es';
     t = messages[lang];
     document.documentElement.lang = lang;
     $('lang').value = lang;
@@ -361,7 +361,7 @@
     const exact = (v, fields) =>
       record(v) &&
       Object.keys(v).length === fields.length &&
-      fields.every((k) => Object.hasOwn(v, k));
+      fields.every((k) => Object.prototype.hasOwnProperty.call(v, k));
     const text = (v) => typeof v === 'string';
     const bool = (v) => typeof v === 'boolean';
     const integer = (v) => Number.isSafeInteger(v) && v >= 0;
@@ -419,7 +419,7 @@
       'volver-v01': (v) =>
         record(v) &&
         Object.keys(v).every(
-          (k) => Object.hasOwn(legacy, k) && legacy[k](v[k]),
+          (k) => Object.prototype.hasOwnProperty.call(legacy, k) && legacy[k](v[k]),
         ),
       'volver-global-v1': shape({
         lang,
