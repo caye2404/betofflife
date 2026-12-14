@@ -49,3 +49,26 @@ Resolver [aislamiento y pérdida simultánea de token y suscripción](SECURITY.m
 compatibilidad de todos los procesos de limpieza y revisar el manejo de datos.
 Mantener los [criterios de lanzamiento](docs/release-checklist.md). La comunidad
 sigue cerrada. No hay distribución Android ni servicios clínicos habilitados.
+
+## Revisión de seguridad · ramas separadas
+
+La descripción anterior corresponde a la base de la PR #15. La revisión actual
+añade políticas PostgreSQL, gateway privado y centro de privacidad. Revisar
+[modelo de amenazas](THREAT_MODEL.md), [autenticación](AUTH_ARCHITECTURE.md),
+[privacidad](PRIVACY.md), [retención](DATA_RETENTION.md) y la
+[configuración aislada](docs/account-setup.md).
+
+Además de las pruebas originales ejecutar con Node 24:
+
+```sh
+npm ci --ignore-scripts --prefix account
+npm test --prefix account
+node tests/privacy-browser.cjs
+```
+
+La suite incluye PostgreSQL embebido en PGlite con auth.users, auth.sessions
+y claims sintéticos. El gateway HTTP y el SDK de Supabase se ejecutan realmente
+con respuestas externas simuladas. Chromium prueba la interfaz en tres idiomas
+con datos sintéticos y la configuración anónima. No hay evidencia de entrega de
+correo, login real de Google, backups, borrado en Supabase alojado o pruebas
+físicas de accesibilidad. Mantener la activación bloqueada.

@@ -49,3 +49,13 @@ de otros clientes. No introducir secretos en GitHub, comandos, capturas ni chats
    registros sensibles. Comprobar JWT revocado con RLS, latencia de enumeración,
    entregas de correo, límites y procedimiento de restauración. Registrar evidencia
    sin secretos. No abrir al público sin revisión técnica y legal independientes.
+
+## Habilitar el cliente únicamente en la copia privada
+
+En la copia de prueba servida en la raíz del origen exclusivo, sustituir el atributo
+data-accounts="off" de privacy.html por la referencia pública de 20 caracteres
+del mismo proyecto configurado como BL_PROJECT. No usar una clave en ese campo.
+Dejar el repositorio público en off. Abrir /privacy.html en un perfil de prueba
+limpio. Al cambiar la configuración, actualizar la versión de caché de esa copia.
+El gateway no sirve HTML. El proxy debe servir los archivos públicos, excluir las
+rutas /api/ de la caché y no generar ningún HTML personalizado por cuenta.

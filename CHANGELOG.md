@@ -19,3 +19,10 @@
 - #14, b58d42a. Base Cloudflare y prueba de conexión D1.
 - #13, 53b1648. Protección contra duplicados por cambio de hora.
 - [Historial anterior del producto](README.md).
+
+## Seguridad y privacidad en revisión
+
+- #16 separa las lecturas de caché y agrega RLS para actividades.
+- #17 incorpora autenticación voluntaria mediante un gateway privado.
+- Mi privacidad reúne exportación, traslado de actividades, consentimiento,
+  gestión de sesiones, baja y acceso a notificaciones. Cuentas públicas apagadas.
