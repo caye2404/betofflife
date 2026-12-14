@@ -42,14 +42,8 @@ async function setup(t) {
       }
       if (path === '/auth/v1/verify') {
         state.type = body.type;
-        if (state.onProof) state.onProof();
-        return body.token === code
-          ? session(
-              state.foreign
-                ? { ...user, id: '00000000-0000-4000-8000-000000000002' }
-                : user,
-            )
-          : bad();
+
+        return body.token === code ? session() : bad();
       }
       if (path === '/auth/v1/user') {
         if (init.method === 'PUT') state.passwordChanged = true;
@@ -65,8 +59,18 @@ async function setup(t) {
       if (
         path === '/auth/v1/admin/users/00000000-0000-4000-8000-000000000001'
       ) {
-        state.deleted = init.method === 'DELETE';
+        if (init.method === 'DELETE') {
+          state.deleted = true;
+          state.adminDeletes = (state.adminDeletes || 0) + 1;
+        }
         return Response.json({ user });
+      }
+      if (path === '/rest/v1/rpc/bl_session_owner')
+        return Response.json(state.revoked ? null : user.id);
+      if (path === '/rest/v1/rpc/bl_erase_progress') {
+        state.consent = false;
+        state.steps.clear();
+        return Response.json(true);
       }
       if (path === '/rest/v1/bl_consent') {
         if (init.method !== 'GET') state.consent = init.method === 'POST';
@@ -85,7 +89,10 @@ async function setup(t) {
       return bad();
     },
   });
-  const server = gateway(origin, providerMock);
+  const server = gateway(origin, providerMock, async (addr, value, lang) => {
+    if (state.deliveryFails) throw Error();
+    state.sent = { addr, value, lang };
+  });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   t.after(() => server.close());
   state.call = async (action, x = {}, cookie = '', from = origin) => {
@@ -194,13 +201,17 @@ test('consent and erase are separate; confirmation and fresh email required for 
   assert.equal(s.steps.size, 0);
   assert.equal((await act('delete', { code, confirm: true })).status, 400);
   await act('challenge');
-  assert.ok(s.calls.includes('/auth/v1/otp'));
+  assert.equal(s.sent.addr, email);
+  assert.equal((await act('delete', { code, confirm: true })).status, 400);
   assert.equal(
     (await act('delete', { code: '000000', confirm: true })).status,
     400,
   );
   assert.ok(!s.deleted);
-  assert.equal((await act('delete', { code, confirm: true })).status, 200);
+  assert.equal(
+    (await act('delete', { code: s.sent.value, confirm: true })).status,
+    200,
+  );
   assert.ok(s.deleted);
   assert.equal((await act('status')).status, 401);
 });
@@ -250,19 +261,19 @@ test('per-email mail and credential limits, separate logout and minute renewal',
   t.mock.timers.tick(60001);
   assert.equal((await call('login', { email, password })).status, 200);
 });
-test('a different owner, expired proof and expired session cannot authorize deletion', async (t) => {
+test('a changed email, expired proof and expired session cannot authorize deletion', async (t) => {
   const s = await setup(t),
     { call } = s;
   t.mock.timers.enable({ apis: ['Date'], now: Date.now() });
   const { cookie } = await call('login', { email, password });
   const { binding } = (await call('status', {}, cookie)).data;
   const act = (action) =>
-    call(action, { binding, confirm: true, code }, cookie);
+    call(action, { binding, confirm: true, code: s.sent?.value }, cookie);
   assert.equal((await act('challenge')).status, 200);
-  s.foreign = true;
+  s.user.email = 'changed@example.test';
   assert.equal((await act('delete')).status, 400);
-  s.foreign = false;
-  s.onProof = () => t.mock.timers.tick(300001);
+  s.user.email = email;
+  t.mock.timers.tick(300001);
   assert.equal((await act('delete')).status, 400);
   assert.ok(!s.calls.some((p) => p.startsWith('/auth/v1/admin/')));
   t.mock.timers.tick(1500000);
@@ -286,7 +297,7 @@ test('bounded OTP challenges and proofs; OAuth rejects ambiguous and expired cal
         .status,
       i === 5 ? 429 : 400,
     );
-  assert.equal(s.calls.filter((p) => p === '/auth/v1/verify').length, 5);
+  assert.equal(s.calls.filter((p) => p === '/auth/v1/verify').length, 0);
   const flow = await call('google');
   await call('callback?code=once&code=other', {}, flow.cookie);
   await call('callback?code=once', {}, flow.cookie);
@@ -352,3 +363,98 @@ test(
     assert.deepEqual(response.data, { ok: false });
   },
 );
+
+test('deletion proof is bound to one session, replaced on resend and spent before admin call', async (t) => {
+  const s = await setup(t);
+  const start = async () => {
+    const { cookie } = await s.call('login', { email, password });
+    const { binding } = (await s.call('status', {}, cookie)).data;
+    return (action, x = {}) => s.call(action, { binding, ...x }, cookie);
+  };
+  const a = await start(),
+    b = await start();
+  await a('challenge', { lang: 'pt' });
+  assert.equal(s.sent.lang, 'pt');
+  const old = s.sent.value;
+  await a('challenge', { lang: 'en' });
+  const current = s.sent.value;
+  await b('challenge');
+  const del = (act, value) => act('delete', { confirm: true, code: value });
+  assert.equal((await del(a, old)).status, 400);
+  assert.equal((await del(b, current)).status, 400);
+  assert.equal((await del(a, code)).status, 400);
+  assert.equal((await a('delete', { code: current })).status, 400);
+  const attempts = await Promise.all([del(a, current), del(a, current)]);
+  assert.equal(attempts.filter((r) => r.status === 200).length, 1);
+  // The SDK reads the account once before issuing its DELETE.
+  assert.equal(s.adminDeletes, 1);
+  assert.equal((await b('status')).status, 401);
+});
+test('mail errors, database revocation and ambiguous cookies fail closed', async (t) => {
+  const s = await setup(t);
+  const { cookie } = await s.call('login', { email, password });
+  const { binding } = (await s.call('status', {}, cookie)).data;
+  assert.equal(
+    (await s.call('status', {}, cookie + '; ' + cookie)).status,
+    403,
+  );
+  await s.call('challenge', { binding }, cookie);
+  const previous = s.sent.value;
+  s.deliveryFails = true;
+  assert.equal((await s.call('challenge', { binding }, cookie)).status, 400);
+  assert.equal(
+    (await s.call('delete', { binding, confirm: true, code: previous }, cookie))
+      .status,
+    400,
+  );
+  assert.ok(!s.deleted);
+  s.revoked = true;
+  assert.equal((await s.call('export', { binding }, cookie)).status, 401);
+  s.revoked = false;
+  assert.equal((await s.call('status', {}, cookie)).status, 401);
+});
+test('no web session after recovery and no extra fields on the cloud progress contract', async (t) => {
+  const state = await setup(t);
+  const response = await state.call('reset', { email, password, code });
+  assert.equal(response.status, 200);
+  assert.ok(!response.cookie);
+  const { cookie } = await state.call('login', { email, password });
+  const { binding } = (await state.call('status', {}, cookie)).data;
+  await state.call('consent', { binding, enabled: true }, cookie);
+  for (const field of ['owner', 'journal', 'notes', 'budget', 'subscription']) {
+    assert.equal(
+      (
+        await state.call(
+          'sync',
+          { binding, steps: [1], confirm: true, [field]: 'synthetic-only' },
+          cookie,
+        )
+      ).status,
+      400,
+    );
+  }
+  assert.equal(state.steps.size, 0);
+  assert.equal((await state.call('google', {}, cookie)).status, 409);
+  assert.equal(
+    (await state.call('reset', { email, password, code }, cookie)).status,
+    409,
+  );
+});
+test('invalid origins, stale OAuth flows and expired browser sessions cannot create fresh authority', async (t) => {
+  const s = await setup(t);
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() });
+  for (const from of ['null', origin + '.example.test', 'http://bl.test']) {
+    assert.equal((await s.call('forgot', { email }, '', from)).status, 403);
+  }
+  assert.equal(s.calls.length, 0);
+  const { cookie } = await s.call('login', { email, password });
+  const { binding } = (await s.call('status', {}, cookie)).data;
+  t.mock.timers.tick(30 * 60000);
+  for (const action of ['status', 'export', 'sync', 'challenge', 'delete'])
+    assert.equal(
+      (await s.call(action, { binding, confirm: true }, cookie)).status,
+      401,
+    );
+  assert.ok(!s.sent);
+  assert.ok(!s.deleted);
+});

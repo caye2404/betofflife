@@ -16,10 +16,13 @@ test('Postgres RLS isolates verified owners, consent, revocation and deletion',a
  insert into auth.users(id,email_confirmed_at) values ('${a}',now()),('${b}',null);
  insert into auth.sessions values ('${a}','${a}',null),('${b}','${b}',null);`);
  await db.exec(readFileSync(new URL('../supabase/migrations/202612140001_progress.sql',import.meta.url),'utf8'));
+ await db.exec(readFileSync(new URL('../supabase/migrations/202612140002_session_and_erase.sql',import.meta.url),'utf8'));
  const login=id=>db.exec(`set role authenticated; set test.uid='${id}';set test.sid='${id}'`);
  const count=async()=> (await db.query('select * from bl_steps')).rows.length;
  await db.exec('set role anon');
  await assert.rejects(count,/permission denied/);
+ await assert.rejects(db.exec('select public.bl_erase_progress()'),/permission denied/);
+ await assert.rejects(db.exec('select public.bl_session_owner()'),/permission denied/);
  await login(a);
  await assert.rejects(db.exec('insert into bl_steps(step) values(1)'),/row-level/);
  await db.exec('insert into bl_consent default values; insert into bl_steps(step) values(1),(2);');
@@ -45,6 +48,31 @@ test('Postgres RLS isolates verified owners, consent, revocation and deletion',a
  assert.equal(await count(),0);
  await db.exec(`reset role;update auth.sessions set not_after=null where user_id='${b}'`);
  await login(a);assert.equal(await count(),2);
+ await db.exec('insert into bl_consent default values');
+ // Check that a failing second delete cannot leave consent half-erased.
+ await db.exec(`reset role;
+ create function fail_step_delete() returns trigger language plpgsql as $$begin raise exception 'fixture failure';end;$$;
+ create trigger fixture before delete on bl_steps for each row execute function fail_step_delete();`);
+ await login(a);
+ await assert.rejects(db.exec('select public.bl_erase_progress()'),/fixture failure/);
+ assert.equal((await db.query('select * from bl_consent')).rows.length,1);
+ assert.equal(await count(),2);
+ await db.exec('reset role;drop trigger fixture on bl_steps');
+ await login(b);
+ assert.deepEqual((await db.query('select owner,step from public.bl_steps')).rows,[{owner:b,step:3}]);
+ assert.equal((await db.query('select public.bl_erase_progress() as ok')).rows[0].ok,true);
+ assert.equal(await count(),0);
+ await db.exec('insert into bl_consent default values;insert into bl_steps(step) values(3)');
+ await login(a);
+ assert.equal(await count(),2);
+ for(const [field,blocked,restored] of [['is_anonymous','true','false'],['deleted_at','now()','null'],['banned_until', "now()+interval '1 day'",'null']]){
+   await db.exec(`reset role;update auth.users set ${field}=${blocked} where id='${a}'`);
+   await login(a);
+   assert.equal(await count(),0);
+   assert.equal((await db.query('select public.bl_session_owner() as owner')).rows[0].owner,null);
+   await assert.rejects(db.exec('select public.bl_erase_progress()'),/insufficient_privilege|insufficient privilege/i);
+   await db.exec(`reset role;update auth.users set ${field}=${restored} where id='${a}'`);
+ }
  await db.exec(`reset role; delete from auth.sessions where user_id='${a}'`);
  await login(a);assert.equal(await count(),0);
  await db.exec(`reset role; delete from auth.users where id='${a}'`);

@@ -1,4 +1,4 @@
-import { createHmac, randomBytes } from 'node:crypto';
+import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { createServer } from 'node:http';
 const opaque = () => randomBytes(32).toString('base64url');
 const minute = 60000;
@@ -22,7 +22,13 @@ function checked(result) {
 }
 function identity(result) {
   const user = checked(result).user;
-  if (!user?.email_confirmed_at || !user.email || user.is_anonymous)
+  if (
+    !user?.email_confirmed_at ||
+    !user.id ||
+    !user.email ||
+    user.is_anonymous ||
+    !/^[^@\s,<>;]+@[^@\s,<>;]+$/.test(user.email)
+  )
     throw Error();
   return user;
 }
@@ -38,7 +44,7 @@ async function body(req) {
   if (!x || typeof x !== 'object' || Array.isArray(x)) throw Error();
   return x;
 }
-export function gateway(origin, provider) {
+export function gateway(origin, provider, sendDeletion) {
   if (
     new URL(origin).origin !== origin ||
     !origin.startsWith('https://') ||
@@ -47,6 +53,10 @@ export function gateway(origin, provider) {
     throw Error('Dedicated HTTPS origin required');
   // Ephemeral counter keys. Do not store email addresses in the limiter.
   const key = randomBytes(32);
+  const proofDigest = (binding, code) =>
+    createHmac('sha256', key)
+      .update('delete:' + binding + ':' + code)
+      .digest();
   const bucketId = (value) =>
     createHmac('sha256', key).update(value).digest('hex');
   const sessions = new Map(),
@@ -95,7 +105,11 @@ export function gateway(origin, provider) {
       const user = identity(await client.auth.getUser());
       if (expectedEmail && user.email.toLowerCase() !== expectedEmail)
         throw Error();
-      if (sessions.size >= 2000) throw Error();
+      if (
+        sessions.size >= 2000 ||
+        checked(await client.rpc('bl_session_owner')) !== user.id
+      )
+        throw Error();
       const id = opaque(),
         binding = opaque();
       sessions.delete(sid);
@@ -108,6 +122,15 @@ export function gateway(origin, provider) {
       res.setHeader('Set-Cookie', cookie(sessionName, id, 1800));
     };
     try {
+      if (
+        [sessionName, flowName].some(
+          (name) =>
+            req.headers.cookie
+              ?.split(/; */)
+              .filter((v) => v.startsWith(name + '=')).length > 1,
+        )
+      )
+        return send(403);
       if (!/^\/api\/account\/[a-z-]+(?:\?[^#]*)?$/.test(req.url))
         return send(403);
       const path = new URL(req.url, origin);
@@ -130,6 +153,7 @@ export function gateway(origin, provider) {
           )
             return back();
           checked(await flow.client.auth.exchangeCodeForSession(code));
+          if (flow.until <= Date.now()) return back();
           await install(flow.client);
         } catch {}
         return back();
@@ -161,6 +185,13 @@ export function gateway(origin, provider) {
       // Allow a valid session to close even when other buckets are full.
       if (action === 'logout' && !sessions.has(sid)) return send(401);
       const x = await body(req);
+      if (
+        ['login', 'signup', 'google', 'verify', 'reset', 'forgot'].includes(
+          action,
+        ) &&
+        sessions.get(sid)?.until > Date.now()
+      )
+        return send(409);
       if (action === 'google') {
         if (flows.size >= 500) return send(429);
         const client = provider.create();
@@ -205,7 +236,7 @@ export function gateway(origin, provider) {
         if (
           typeof x.email !== 'string' ||
           x.email.length > 254 ||
-          !/^\S+@[^@\s]+\.[^@\s]+$/.test(x.email)
+          !/^[^@\s,<>;]+@[^@\s,<>;]+\.[^@\s,<>;]+$/.test(x.email)
         )
           throw Error();
         const email = x.email.trim().toLowerCase(),
@@ -271,6 +302,11 @@ export function gateway(origin, provider) {
       const user = identity(await client.auth.getUser());
       const current = () => sessions.get(sid) === s && s.until > Date.now();
       if (user.id !== uid || !current()) return send(401);
+      const owner = checked(await client.rpc('bl_session_owner'));
+      if (owner !== uid || !current()) {
+        sessions.delete(sid);
+        return send(401);
+      }
       if (action === 'status') {
         const consent = checked(
           await client.from('bl_consent').select('granted_at').eq('owner', uid),
@@ -289,45 +325,59 @@ export function gateway(origin, provider) {
         return ok();
       }
       if (action === 'challenge') {
+        if (typeof sendDeletion !== 'function') return send(503);
         if (!limit('challenge:' + uid, 3)) return send(429);
-        checked(
-          await provider.create().auth.signInWithOtp({
-            email: user.email,
-            options: { shouldCreateUser: false },
-          }),
+        const code = 'D-' + randomBytes(12).toString('base64url');
+        const challenge = {
+          digest: proofDigest(binding, code),
+          email: user.email,
+          until: Math.min(s.until, Date.now() + 5 * minute),
+          attempts: 0,
+          ready: false,
+        };
+        // Replace immediately, including if the new delivery fails.
+        s.challenge = challenge;
+        await sendDeletion(
+          user.email,
+          code,
+          ['es', 'en', 'pt'].includes(x.lang) ? x.lang : 'es',
         );
-        if (!current()) return send(401);
-        s.challengeUntil = Math.min(s.until, Date.now() + 5 * minute);
+        if (
+          !current() ||
+          s.challenge !== challenge ||
+          Date.now() >= challenge.until
+        )
+          return send(401);
+        challenge.ready = true;
         return ok();
       }
       if (action === 'delete') {
+        const challenge = s.challenge;
         if (
-          !(s.challengeUntil > Date.now()) ||
-          !validCode ||
+          !challenge?.ready ||
+          challenge.until <= Date.now() ||
+          challenge.email !== user.email ||
           x.confirm !== true
         )
           throw Error();
-        if (!limit('proof:' + uid, 5)) return send(429);
-        const challenge = s.challengeUntil;
-        const proof = provider.create();
-        const verified = identity(
-          await proof.auth.verifyOtp({
-            email: user.email,
-            token: x.code,
-            type: 'email',
-          }),
-        );
+        if (!limit('proof:' + uid, 5) || challenge.attempts >= 5)
+          return send(429);
+        challenge.attempts++;
         if (
-          verified.id !== uid ||
-          !current() ||
-          s.challengeUntil !== challenge ||
-          challenge <= Date.now()
+          typeof x.code !== 'string' ||
+          !/^D-[A-Za-z0-9_-]{16}$/.test(x.code) ||
+          !timingSafeEqual(challenge.digest, proofDigest(binding, x.code))
         )
           throw Error();
-        delete s.challengeUntil;
-        checked(await provider.deleteVerified(uid));
+        // Consume before I/O. Require a new sign-in even if the provider fails.
         invalidate(uid);
         res.setHeader('Set-Cookie', cookie(sessionName, '', 0));
+        try {
+          checked(await provider.deleteVerified(uid));
+        } catch {
+          return send(401);
+        }
+        invalidate(uid);
         return ok();
       }
       if (action === 'consent') {
@@ -345,6 +395,9 @@ export function gateway(origin, provider) {
       if (action === 'sync') {
         if (
           x.confirm !== true ||
+          Object.keys(x).some(
+            (k) => !['binding', 'steps', 'confirm'].includes(k),
+          ) ||
           !Array.isArray(x.steps) ||
           x.steps.length > 90 ||
           !x.steps.every((i) => Number.isInteger(i) && i >= 1 && i <= 90)
@@ -381,8 +434,8 @@ export function gateway(origin, provider) {
         });
       }
       if (action === 'erase' && x.confirm === true) {
-        checked(await client.from('bl_consent').delete().eq('owner', uid));
-        checked(await client.from('bl_steps').delete().eq('owner', uid));
+        if (checked(await client.rpc('bl_erase_progress')) !== true)
+          throw Error();
         return ok();
       }
       return send(400);

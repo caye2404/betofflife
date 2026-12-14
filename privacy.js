@@ -29,7 +29,7 @@
       account: 'Cuenta opcional',
       off: 'Las cuentas no están disponibles en este sitio. Podés seguir usando tus herramientas locales.',
       explain:
-        'La cuenta gratuita usa Supabase. El registro requiere verificar tu correo. Google comparte tu identidad con el servicio. No se copia tu progreso al entrar.',
+        'La cuenta gratuita usa Supabase. El registro requiere verificar tu correo. Google comparte tu identidad con el servicio. No se copia tu progreso al entrar. Si compartís el dispositivo, usá un perfil de navegador separado para proteger tus notas locales.',
       email: 'Correo electrónico',
       password: 'Contraseña (mínimo 12 caracteres al registrarte)',
       login: 'Entrar',
@@ -61,6 +61,7 @@
       erase: 'Borrar progreso remoto',
       deleteInfo:
         'Eliminar la cuenta borra tu identidad y progreso remoto. Es irreversible. Los avisos y datos locales se gestionan por separado. Los respaldos pueden persistir hasta su rotación.',
+      proofLabel: 'Código de eliminación completo, incluido D-',
       challenge: 'Solicitar código de eliminación',
       delete: 'Eliminar cuenta definitivamente',
       retention:
@@ -101,7 +102,7 @@
       account: 'Optional account',
       off: 'Accounts are unavailable on this site. You can keep using your local tools.',
       explain:
-        'Free accounts use Supabase. Verify your email to register. Google shares your identity with the service. Signing in does not copy progress.',
+        'Free accounts use Supabase. Verify your email to register. Google shares your identity with the service. Signing in does not copy progress. On shared devices, use a separate browser profile to protect your local notes.',
       email: 'Email',
       password: 'Password (at least 12 characters for signup)',
       login: 'Sign in',
@@ -133,6 +134,7 @@
       erase: 'Delete remote progress',
       deleteInfo:
         'Deleting your account permanently removes your identity and remote progress. Manage alerts and local records separately. Backups may persist until rotation.',
+      proofLabel: 'Full deletion code, including D-',
       challenge: 'Request deletion code',
       delete: 'Permanently delete account',
       retention:
@@ -173,7 +175,7 @@
       account: 'Conta opcional',
       off: 'Contas indisponíveis neste site. Você pode continuar usando as ferramentas locais.',
       explain:
-        'A conta gratuita usa Supabase. Confirme seu e-mail para se cadastrar. O Google compartilha sua identidade com o serviço. Entrar não copia seu progresso.',
+        'A conta gratuita usa Supabase. Confirme seu e-mail para se cadastrar. O Google compartilha sua identidade com o serviço. Entrar não copia seu progresso. Em aparelhos compartilhados, use outro perfil de navegador para proteger suas notas locais.',
       email: 'E-mail',
       password: 'Senha (mínimo de 12 caracteres no cadastro)',
       login: 'Entrar',
@@ -205,6 +207,7 @@
       erase: 'Apagar progresso remoto',
       deleteInfo:
         'Excluir a conta apaga sua identidade e progresso remoto de forma irreversível. Gerencie avisos e registros locais separadamente. Backups podem persistir até a rotação.',
+      proofLabel: 'Código de exclusão completo, incluindo D-',
       challenge: 'Solicitar código de exclusão',
       delete: 'Excluir conta definitivamente',
       retention:
@@ -419,7 +422,8 @@
       'volver-v01': (v) =>
         record(v) &&
         Object.keys(v).every(
-          (k) => Object.prototype.hasOwnProperty.call(legacy, k) && legacy[k](v[k]),
+          (k) =>
+            Object.prototype.hasOwnProperty.call(legacy, k) && legacy[k](v[k]),
         ),
       'volver-global-v1': shape({
         lang,
@@ -592,7 +596,7 @@
         await call('consent', { enabled: !account.consent });
         setAccount(await call('status'));
       } else if (action === 'challenge') {
-        await call(action);
+        await call(action, { lang: $('lang').value });
         result = t.mail;
       } else if (action === 'delete' || action === 'erase') {
         if (
@@ -605,10 +609,11 @@
           return;
         await call(action, {
           confirm: true,
-          code: action === 'delete' ? $('proof').value : undefined,
+          code: action === 'delete' ? $('proof').value.trim() : undefined,
         });
         setAccount(action === 'delete' ? null : await call('status'));
       } else if (action === 'logout' || action === 'others') {
+        if (action === 'logout') clearSecrets();
         await call(action);
         if (action === 'logout') setAccount(null);
       }

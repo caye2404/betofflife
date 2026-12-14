@@ -1,3 +1,4 @@
+import { configuredMail } from '../account/deletion-mail.mjs';
 // Private rehearsal only. The public Pages package never contains this server.
 import { createServer } from 'node:https';
 import { mkdtempSync, readFileSync, realpathSync } from 'node:fs';
@@ -11,7 +12,7 @@ import { provider } from '../account/provider.mjs';
 
 export const origin = 'https://betofflife-test.localhost:9443';
 const host = new URL(origin).host;
-export function lab({ project, adapter, tls }) {
+export function lab({ project, adapter, tls, sendDeletion }) {
   if (
     !/^[a-z0-9]{20}$/.test(project) ||
     adapter.url !== 'https://' + project + '.supabase.co'
@@ -20,7 +21,7 @@ export function lab({ project, adapter, tls }) {
   const dir = join(mkdtempSync(join(tmpdir(), 'bl-lab-')), 'public');
   build(dir, { project });
   const web = preview(dir);
-  const api = gateway(origin, adapter);
+  const api = gateway(origin, adapter, sendDeletion);
   const server = createServer(
     {
       ...tls,
@@ -70,6 +71,7 @@ if (
   };
   lab({
     project,
+    sendDeletion: configuredMail(process.env),
     adapter: provider({ project, publishable, secret }),
     tls,
   }).listen(9443, '127.0.0.1');

@@ -93,7 +93,18 @@ async function check(browser, lang, connected) {
     assert.deepEqual(calls.find((x) => x.action === 'sync').body.steps, [1]);
     await page.click('#restore');
     await page.waitForSelector('#restore:enabled');
+    await page.locator('#signedIn summary').click();
+    assert.match(
+      await page.locator('[data-msg="proofLabel"]').textContent(),
+      /D-/,
+    );
+    assert.equal(await page.getAttribute('#proof', 'maxlength'), '18');
+    await page.click('#challenge');
+    await page.waitForSelector('#challenge:enabled');
+    assert.equal(calls.find((x) => x.action === 'challenge').body.lang, lang);
+    await page.fill('#proof', 'D-fixture');
     await page.click('#logout');
+    assert.equal(await page.inputValue('#proof'), '');
     await page.waitForSelector('#login:enabled');
     assert.equal(await page.textContent('#identity'), '');
   } else {
