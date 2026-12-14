@@ -89,3 +89,25 @@ adicionales en el proxy. No se contrataron servicios. El costo incremental
 local es cero. Antes de desplegar, verificar cuotas y precios vigentes, medir
 CPU, filas leídas/escritas y tráfico. Si no alcanzan, reducir el piloto o
 rediseñar la selección por vencimiento del siguiente aviso antes de ampliar.
+
+## Clave de baja fuera del dispositivo
+
+Con la suscripción activa o pausada, POST /cancel-key exige el token de gestión
+y genera 32 bytes aleatorios con el generador de plataforma. El servidor guarda
+solo el hash SHA-256 en el JSON de esa fila. El archivo cancel.txt contiene
+únicamente la clave hexadecimal. No enviarlo a soporte ni guardarlo en GitHub.
+Generar otra clave o cambiar de endpoint invalida la anterior. Al renovar el
+mismo endpoint la clave sigue vigente. Si la descarga falla, generar otra.
+
+Desde otro navegador, la persona confirma POST /unsubscribe con cancelKey.
+La respuesta solo indica si se eliminó un registro. Esa clave no da acceso al
+plan. No se cancela el navegador que presenta la clave, que podría pertenecer
+a otra persona. Revisar los permisos en el dispositivo original si se recupera.
+Mantener /cancel-key y /unsubscribe en el proxy privado incluso si el operador
+pausa el envío. Excluir todas las solicitudes y respuestas de registros y caché.
+Los límites de solicitud también se aplican a esta vía.
+
+Si se pierden las tres vías, no se puede identificar al propietario con seguridad.
+No asociar datos de identidad ni borrar en base a un correo sin verificar.
+Antes del piloto definir el procedimiento y revisar el riesgo de retención de
+una fila pausada sin prueba de control.

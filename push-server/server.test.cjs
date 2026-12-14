@@ -71,6 +71,9 @@ test('Node loopback supports the same lifecycle without sending network pushes',
   await call('unsubscribe', { endpoint, proof });
   assert.equal((await call('status')).active, false);
   await call('subscribe', data);
+  const { cancelKey } = await call('cancel-key');
+  assert.equal((await call('unsubscribe', { cancelKey })).removed, true);
+  await call('subscribe', data);
   await call('unsubscribe');
   assert.equal((await call('status')).active, false);
 });

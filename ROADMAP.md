@@ -6,7 +6,7 @@ La hoja de ruta no autoriza cambios en la misión, gastos ni publicaciones.
 
 1. **Estabilización en curso.** La rama incluye planes voluntarios, pausa,
    actualización entre pestañas y baja desde el navegador si aún conserva su
-   suscripción. Priorizar el aislamiento del origen, la recuperación al perder
+   suscripción. Priorizar el aislamiento del origen, la revisión de la clave de baja opcional al perder
    ambas credenciales, la revisión de la PR #15 y las [condiciones de seguridad](SECURITY.md).
 2. **Calidad.** Verificar lectores de pantalla, zoom, traducciones, navegación por
    necesidad, persistencia, rendimiento y actualización de caché offline.

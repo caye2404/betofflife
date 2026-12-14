@@ -176,7 +176,20 @@ function matchesDevice(row, proof) {
     Buffer.from(proof, 'hex'),
   );
 }
+function issueKey() {
+  return crypto.randomBytes(32).toString('hex');
+}
+function validCancel(x) {
+  return (
+    typeof x?.cancelKey === 'string' &&
+    /^[0-9a-f]{64}$/.test(x.cancelKey) &&
+    Object.keys(x).length === 1
+  );
+}
 const sql = {
+  issue:
+    "UPDATE subscriptions SET data=json_set(data,'$.cancelHash',?) WHERE id=? AND (expires=-1 OR expires>?)",
+  cancel: "DELETE FROM subscriptions WHERE json_extract(data,'$.cancelHash')=?",
   device: 'SELECT id,data,expires FROM subscriptions WHERE endpoint=?',
   cleanup: 'DELETE FROM subscriptions WHERE expires<>-1 AND expires<=?',
   status:
@@ -190,10 +203,13 @@ const sql = {
  SELECT ?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM subscriptions WHERE endpoint=? AND id<>?)
  AND ((SELECT count(*) FROM subscriptions) < ? OR EXISTS (SELECT 1 FROM subscriptions WHERE id=?))
  ON CONFLICT(id) DO UPDATE SET endpoint=excluded.endpoint,
- data=json_set(excluded.data,'$.paused',coalesce(json_extract(subscriptions.data,'$.paused'),0)),
+ data=json_set(excluded.data,'$.paused',coalesce(json_extract(subscriptions.data,'$.paused'),0),
+ '$.cancelHash',case when subscriptions.endpoint=excluded.endpoint then json_extract(subscriptions.data,'$.cancelHash') end),
  expires=excluded.expires RETURNING data,expires`,
 };
 module.exports = {
+  issueKey,
+  validCancel,
   recoveryEndpoint,
   matchesDevice,
   record,

@@ -14,3 +14,7 @@ Definir antes del lanzamiento un registro mínimo y protegido de supresiones par
 reaplicarlas si se restaura una copia. Probar el procedimiento en aislamiento,
 restringir acceso y evitar volver a habilitar cuentas eliminadas. Publicar los
 plazos reales y vías de atención por país. No prometer borrado físico inmediato.
+
+La huella de la clave de baja opcional se conserva con la suscripción hasta
+su reemplazo, un cambio de endpoint o la eliminación de la fila. El archivo
+descargado permanece bajo control de la persona.

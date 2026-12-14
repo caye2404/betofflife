@@ -115,6 +115,7 @@ async function handle(req, env) {
         '/pause',
         '/resume',
         '/status',
+        '/cancel-key',
       ].includes(path)
     )
       return reply(404);
@@ -126,7 +127,10 @@ async function handle(req, env) {
     });
     if (req.method === 'OPTIONS')
       return new Response(null, { status: 204, headers });
-    if (!['/pause', '/status', '/unsubscribe'].includes(path) && !ready(env))
+    if (
+      !['/pause', '/status', '/unsubscribe', '/cancel-key'].includes(path) &&
+      !ready(env)
+    )
       return reply(503);
     if (path === '/config')
       return req.method === 'GET'
@@ -146,6 +150,13 @@ async function handle(req, env) {
       return reply(400);
     }
     if (path === '/subscribe') return await register(env, x, reply);
+    if (path === '/unsubscribe' && x?.cancelKey !== undefined) {
+      if (!policy.validCancel(x)) return reply(400);
+      const result = await env.DB.prepare(sql.cancel)
+        .bind(hash(x.cancelKey))
+        .run();
+      return reply(200, { ok: true, removed: result.meta.changes === 1 });
+    }
     if (path === '/unsubscribe' && x?.proof !== undefined) {
       const endpoint = policy.recoveryEndpoint(x);
       if (!endpoint) return reply(400);
@@ -162,6 +173,15 @@ async function handle(req, env) {
     if (typeof x?.token !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(x.token))
       return reply(400);
     const id = hash(x.token);
+    if (path === '/cancel-key') {
+      const cancelKey = policy.issueKey();
+      const result = await env.DB.prepare(sql.issue)
+        .bind(hash(cancelKey), id, Date.now())
+        .run();
+      return result.meta.changes === 1
+        ? reply(200, { ok: true, cancelKey })
+        : reply(404);
+    }
     if (path === '/status')
       return reply(
         200,

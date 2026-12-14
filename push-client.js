@@ -108,6 +108,19 @@
     ]);
   }
   Object.assign(T.es, {
+    backup: 'Baja si perdés el dispositivo',
+    backupInfo:
+      'Guardá una clave fuera del dispositivo. Quien la tenga podrá cancelar esos avisos, sin ver tu plan. Generar otra invalida la anterior. No afecta tu cuenta ni tu progreso.',
+    issue: 'Descargar nueva clave de baja',
+    cancelLabel: 'Clave de baja guardada',
+    cancelRemote: 'Cancelar avisos con la clave',
+    confirmKey: '¿Cancelar los avisos asociados a esta clave?',
+    keySaved:
+      'Se solicitó la descarga. Verificá el archivo y guardalo en privado.',
+    missingKey:
+      'No hay una suscripción con esa clave. Comprobá si ya se canceló o si tenés otra clave.',
+    remoteOnly:
+      'Avisos remotos cancelados. Los permisos del navegador se administran por separado.',
     resolveDevice:
       'Cancelá primero los avisos anteriores de este navegador para vincular un plan nuevo.',
     recovery:
@@ -142,6 +155,18 @@
       'La baja remota se confirmó. Revisá los permisos locales del navegador.',
   });
   Object.assign(T.en, {
+    backup: 'Cancel if you lose your device',
+    backupInfo:
+      'Keep a key off this device. Anyone with it can cancel those alerts without seeing your plan. Generating another invalidates the old key. Your account and progress stay intact.',
+    issue: 'Download new cancellation key',
+    cancelLabel: 'Saved cancellation key',
+    cancelRemote: 'Cancel alerts with key',
+    confirmKey: 'Cancel the alerts linked to this key?',
+    keySaved: 'Download requested. Check the file and keep it private.',
+    missingKey:
+      'No matching subscription. Check whether it was cancelled or the key was replaced.',
+    remoteOnly:
+      'Remote alerts cancelled. Manage browser permissions separately.',
     resolveDevice:
       'Cancel the previous alerts for this browser before linking a new plan.',
     recovery:
@@ -174,6 +199,19 @@
     localFail: 'Remote deletion confirmed. Check local browser permissions.',
   });
   Object.assign(T.pt, {
+    backup: 'Cancelar se perder o dispositivo',
+    backupInfo:
+      'Guarde uma chave fora do dispositivo. Quem tiver a chave poderá cancelar esses avisos sem ver seu plano. Gerar outra invalida a anterior. A conta e o progresso são mantidos.',
+    issue: 'Baixar nova chave de cancelamento',
+    cancelLabel: 'Chave de cancelamento guardada',
+    cancelRemote: 'Cancelar avisos com a chave',
+    confirmKey: 'Cancelar os avisos associados a esta chave?',
+    keySaved:
+      'Download solicitado. Confira o arquivo e guarde em local privado.',
+    missingKey:
+      'Nenhuma assinatura com essa chave. Verifique se foi cancelada ou se a chave foi substituída.',
+    remoteOnly:
+      'Avisos remotos cancelados. Gerencie as permissões do navegador separadamente.',
     resolveDevice:
       'Cancele os avisos anteriores deste navegador antes de vincular um novo plano.',
     recovery:
@@ -245,6 +283,7 @@
         : '';
     $('deviceRecovery').hidden = !orphan;
     if (notice === 'resolveDevice') $('deviceOff').focus();
+    $('issueKey').hidden = !state?.active;
     $('pushPause').hidden = !state?.active || state.paused;
     $('pushResume').hidden = !state?.paused;
     try {
@@ -366,6 +405,44 @@
   $('quiet').onchange = () => {
     $('quietRow').hidden = !$('quiet').checked;
   };
+  $('issueKey').onclick = () =>
+    run(async () => {
+      if (!state?.active || !confirm(t().backupInfo)) return;
+      const result = await call('/cancel-key', { token: token() });
+      if (!result.ok || !/^[0-9a-f]{64}$/.test(result.cancelKey)) throw Error();
+      const url = URL.createObjectURL(
+        new Blob([result.cancelKey], { type: 'text/plain' }),
+      );
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'cancel.txt';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      notice = 'keySaved';
+    });
+  $('cancelRemote').onclick = () =>
+    run(async () => {
+      const cancelKey = $('cancelKey').value.trim();
+      $('cancelKey').value = '';
+      if (!/^[0-9a-f]{64}$/.test(cancelKey)) throw Error();
+      if (!confirm(t().confirmKey)) return;
+      const result = await call('/unsubscribe', { cancelKey });
+      if (!result.ok) throw Error();
+      notice = result.removed ? 'remoteOnly' : 'missingKey';
+      if (result.removed) {
+        changed();
+        if (token())
+          try {
+            await manage('status');
+          } catch {
+            state = null;
+          }
+      }
+    });
+  window.addEventListener('pagehide', () => {
+    $('cancelKey').value = '';
+    $('pushCode').value = '';
+  });
   $('pushPause').onclick = () => run(() => manage('pause'));
   $('pushResume').onclick = () => run(() => manage('resume'));
   $('deviceOff').onclick = () => run(cancelDevice);

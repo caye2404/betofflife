@@ -26,3 +26,5 @@
 - #17 incorpora autenticación voluntaria mediante un gateway privado.
 - Mi privacidad reúne exportación, traslado de actividades, consentimiento,
   gestión de sesiones, baja y acceso a notificaciones. Cuentas públicas apagadas.
+- Clave de baja portátil opcional y reemplazable para cancelar una suscripción
+  tras perder el navegador sin asociar el correo ni exponer el plan.
