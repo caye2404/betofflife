@@ -18,3 +18,8 @@ jobs:
         run: tests/node_modules/.bin/playwright install --with-deps chromium
       - name: Run browser smoke checks
         run: node tests/browser-smoke.cjs
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts --prefix push-worker
+      - run: node tests/push-browser.cjs
