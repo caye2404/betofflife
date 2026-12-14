@@ -1,0 +1,16 @@
+# Historial
+
+## En revisión · fase 1
+
+- Consentimiento para avisos sin fecha final, plazos opcionales y silencio diario.
+- Estado, pausa, reanudación y baja independiente del progreso en ES, EN y PT.
+- Política compartida para D1 y SQLite, pruebas de compatibilidad, gestión de
+  errores de red y pruebas de navegador aisladas. Se mantiene la activación apagada.
+- Documentación de seguridad, decisiones y criterios de verificación.
+
+## Antecedentes
+
+- PR #15, base 6beb853. Piloto privado de Worker y envío Web Push cifrado.
+- #14, b58d42a. Base Cloudflare y prueba de conexión D1.
+- #13, 53b1648. Protección contra duplicados por cambio de hora.
+- [Historial anterior del producto](README.md).

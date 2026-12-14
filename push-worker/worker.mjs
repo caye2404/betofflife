@@ -3,7 +3,7 @@ import { Buffer } from 'node:buffer';
 import { buildPushPayload } from '@block65/webcrypto-web-push';
 import policy from '../push-server/policy.cjs';
 
-const { hash, validate, endpointOK, nextSlot } = policy;
+const { hash, validate, endpointOK, due, record, summary, sql } = policy;
 const originDefault = 'https://caye2404.github.io';
 const cap = 15; // Allow a claim, a push and a possible removal per device on Free.
 
@@ -59,7 +59,7 @@ async function register(env, x, reply) {
   }
   const v = validate(x);
   if (!v) return reply(400);
-  const { subscription, times, zone, lang, tokenHash } = v;
+  const { subscription, tokenHash } = v;
   try {
     await crypto.subtle.importKey(
       'raw',
@@ -74,20 +74,9 @@ async function register(env, x, reply) {
   }
 
   const now = Date.now();
-  const expires = now + v.days * 86400000;
-  const data = JSON.stringify({ subscription, times, zone, lang });
-  // Keep capacity and ownership checks in the same atomic write as registration.
-  const saved = await env.DB.prepare(
-    `
-    INSERT INTO subscriptions(id, endpoint, data, expires)
-    SELECT ?, ?, ?, ?
-    WHERE NOT EXISTS (SELECT 1 FROM subscriptions WHERE endpoint=? AND id<>?)
-      AND ((SELECT count(*) FROM subscriptions) < ? OR EXISTS
-           (SELECT 1 FROM subscriptions WHERE id=?))
-    ON CONFLICT(id) DO UPDATE SET endpoint=excluded.endpoint,
-      data=excluded.data, expires=excluded.expires
-    RETURNING expires`,
-  )
+  await env.DB.prepare(sql.cleanup).bind(now).run();
+  const { data, expires } = record(v, now);
+  const saved = await env.DB.prepare(sql.save)
     .bind(
       tokenHash,
       subscription.endpoint,
@@ -99,7 +88,7 @@ async function register(env, x, reply) {
       tokenHash,
     )
     .first();
-  return saved ? reply(200, { ok: true, expires }) : reply(409);
+  return saved ? reply(200, summary(saved)) : reply(409);
 }
 
 async function handle(req, env) {
@@ -118,7 +107,16 @@ async function handle(req, env) {
         notifications: ready(env) ? 'configured' : 'pending',
       });
     }
-    if (!['/config', '/subscribe', '/unsubscribe'].includes(path))
+    if (
+      ![
+        '/config',
+        '/subscribe',
+        '/unsubscribe',
+        '/pause',
+        '/resume',
+        '/status',
+      ].includes(path)
+    )
       return reply(404);
     if (req.headers.get('Origin') !== origin) return reply(403);
     Object.assign(headers, {
@@ -128,7 +126,8 @@ async function handle(req, env) {
     });
     if (req.method === 'OPTIONS')
       return new Response(null, { status: 204, headers });
-    if (path !== '/unsubscribe' && !ready(env)) return reply(503);
+    if (!['/pause', '/status', '/unsubscribe'].includes(path) && !ready(env))
+      return reply(503);
     if (path === '/config')
       return req.method === 'GET'
         ? reply(200, { publicKey: env.VAPID_PUBLIC_KEY })
@@ -149,6 +148,18 @@ async function handle(req, env) {
     if (path === '/subscribe') return await register(env, x, reply);
     if (typeof x?.token !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(x.token))
       return reply(400);
+    const id = hash(x.token);
+    if (path === '/status')
+      return reply(
+        200,
+        summary(await env.DB.prepare(sql.status).bind(id, Date.now()).first()),
+      );
+    if (path === '/pause' || path === '/resume') {
+      const row = await env.DB.prepare(sql.pause)
+        .bind(Number(path === '/pause'), id, Date.now())
+        .first();
+      return reply(200, summary(row));
+    }
     await env.DB.prepare('DELETE FROM subscriptions WHERE id=?')
       .bind(hash(x.token))
       .run();
@@ -165,8 +176,9 @@ async function handle(req, env) {
 }
 
 async function deliver(env, row, time, send) {
-  const { subscription, times, zone, lang } = JSON.parse(row.data);
-  const slot = nextSlot(new Date(time), zone, times, row.last_slot);
+  const d = JSON.parse(row.data);
+  const { subscription, lang } = d;
+  const slot = due(new Date(time), d, row.last_slot);
   if (!slot || !endpointOK(subscription.endpoint)) return;
   const payload = await buildPushPayload(
     {
@@ -180,10 +192,7 @@ async function deliver(env, row, time, send) {
       privateKey: env.VAPID_PRIVATE_KEY,
     },
   );
-  const claim = await env.DB.prepare(
-    `UPDATE subscriptions SET last_slot=?
-    WHERE id=? AND data=? AND expires=? AND expires>? AND last_slot<?`,
-  )
+  const claim = await env.DB.prepare(sql.claim)
     .bind(slot, row.id, row.data, row.expires, Date.now(), slot)
     .run();
   if (!claim.meta.changes) return;
@@ -194,19 +203,13 @@ async function deliver(env, row, time, send) {
   });
   await res.body?.cancel();
   if ([404, 410].includes(res.status)) {
-    await env.DB.prepare(
-      'DELETE FROM subscriptions WHERE id=? AND data=? AND expires=?',
-    )
-      .bind(row.id, row.data, row.expires)
-      .run();
+    await env.DB.prepare(sql.revoke).bind(row.id, row.data, row.expires).run();
   } else if (!res.ok) throw Error();
 }
 
 export async function tick(env, time, send = fetch) {
   const now = Date.now();
-  await env.DB.prepare('DELETE FROM subscriptions WHERE expires<=?')
-    .bind(now)
-    .run();
+  await env.DB.prepare(sql.cleanup).bind(now).run();
   await env.DB.prepare('DELETE FROM push_limits WHERE until_ms<=?')
     .bind(now)
     .run();

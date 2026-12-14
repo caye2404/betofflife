@@ -1,9 +1,183 @@
 'use strict';
-const crypto=require('node:crypto');
-const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
-function endpointOK(s){try{const u=new URL(s);return typeof s==='string'&&s.length<=2048&&u.protocol==='https:'&&!u.port&&!u.username&&!u.password&&!u.hash&&['fcm.googleapis.com','updates.push.services.mozilla.com','web.push.apple.com'].some(h=>u.hostname===h||(h==='web.push.apple.com'&&u.hostname.endsWith('.'+h)))}catch{return false}}
-function validate(x){if(!x||typeof x!=='object'||!Array.isArray(x.times)||x.times.length<1||x.times.length>3||x.times.some(t=>typeof t!=='string'||!/^([01]\d|2[0-3]):[0-5]\d$/.test(t))||![7,30,90].includes(x.days)||!['es','en','pt'].includes(x.lang)||typeof x.zone!=='string'||x.zone.length>80||typeof x.token!=='string'||!/^[A-Za-z0-9_-]{43}$/.test(x.token))return null;try{new Intl.DateTimeFormat('en',{timeZone:x.zone})}catch{return null}const s=x.subscription;if(!s||!endpointOK(s.endpoint)||!s.keys||typeof s.keys.p256dh!=='string'||!/^[A-Za-z0-9_-]{87}$/.test(s.keys.p256dh)||typeof s.keys.auth!=='string'||!/^[A-Za-z0-9_-]{22}$/.test(s.keys.auth))return null;return {tokenHash:hash(x.token),subscription:{endpoint:s.endpoint,keys:{p256dh:s.keys.p256dh,auth:s.keys.auth}},times:[...new Set(x.times)].sort(),days:x.days,lang:x.lang,zone:x.zone}}
-function slot(date,zone){const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(date).map(x=>[x.type,x.value]));return {date:p.year+'-'+p.month+'-'+p.day,time:p.hour+':'+p.minute}}
+const crypto = require('node:crypto');
+const hash = (s) => crypto.createHash('sha256').update(s).digest('hex');
+function endpointOK(s) {
+  try {
+    const u = new URL(s);
+    return (
+      typeof s === 'string' &&
+      s.length <= 2048 &&
+      u.protocol === 'https:' &&
+      !u.port &&
+      !u.username &&
+      !u.password &&
+      !u.hash &&
+      [
+        'fcm.googleapis.com',
+        'updates.push.services.mozilla.com',
+        'web.push.apple.com',
+      ].some(
+        (h) =>
+          u.hostname === h ||
+          (h === 'web.push.apple.com' && u.hostname.endsWith('.' + h)),
+      )
+    );
+  } catch {
+    return false;
+  }
+}
+function validate(x) {
+  if (
+    !x ||
+    typeof x !== 'object' ||
+    !Array.isArray(x.times) ||
+    x.times.length < 1 ||
+    x.times.length > 3 ||
+    x.times.some(
+      (t) => typeof t !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(t),
+    ) ||
+    !validPeriod(x) ||
+    !validQuiet(x.quiet, x.times) ||
+    !['es', 'en', 'pt'].includes(x.lang) ||
+    typeof x.zone !== 'string' ||
+    x.zone.length > 80 ||
+    typeof x.token !== 'string' ||
+    !/^[A-Za-z0-9_-]{43}$/.test(x.token)
+  )
+    return null;
+  try {
+    new Intl.DateTimeFormat('en', { timeZone: x.zone });
+  } catch {
+    return null;
+  }
+  const s = x.subscription;
+  if (
+    !s ||
+    !endpointOK(s.endpoint) ||
+    !s.keys ||
+    typeof s.keys.p256dh !== 'string' ||
+    !/^[A-Za-z0-9_-]{87}$/.test(s.keys.p256dh) ||
+    typeof s.keys.auth !== 'string' ||
+    !/^[A-Za-z0-9_-]{22}$/.test(s.keys.auth)
+  )
+    return null;
+  return {
+    tokenHash: hash(x.token),
+    subscription: {
+      endpoint: s.endpoint,
+      keys: { p256dh: s.keys.p256dh, auth: s.keys.auth },
+    },
+    times: [...new Set(x.times)].sort(),
+    days: x.days,
+    quiet: x.quiet ?? null,
+    lang: x.lang,
+    zone: x.zone,
+  };
+}
+function slot(date, zone) {
+  const p = Object.fromEntries(
+    new Intl.DateTimeFormat('en-CA', {
+      timeZone: zone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    })
+      .formatToParts(date)
+      .map((x) => [x.type, x.value]),
+  );
+  return {
+    date: p.year + '-' + p.month + '-' + p.day,
+    time: p.hour + ':' + p.minute,
+  };
+}
 // A local slot must advance monotonically, including during DST fall-back.
-function nextSlot(date,zone,times,last){const s=slot(date,zone),key=s.date+'T'+s.time;return times.includes(s.time)&&key>last?key:null}
-module.exports={hash,endpointOK,validate,slot,nextSlot};
+function nextSlot(date, zone, times, last) {
+  const s = slot(date, zone),
+    key = s.date + 'T' + s.time;
+  return times.includes(s.time) && key > last ? key : null;
+}
+// -1 is reserved for explicit ongoing consent in both NOT NULL schemas.
+function validPeriod({ days, ongoing }) {
+  return days === 'ongoing'
+    ? ongoing === true
+    : [7, 30, 90].includes(days) &&
+        (ongoing === undefined || ongoing === false);
+}
+function silent(t, q) {
+  if (!q) return false;
+  const [start, end] = q;
+  return start < end ? t >= start && t < end : t >= start || t < end;
+}
+function validQuiet(q, times) {
+  return (
+    q == null ||
+    (Array.isArray(q) &&
+      q.length === 2 &&
+      q.every(
+        (t) => typeof t === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(t),
+      ) &&
+      q[0] !== q[1] &&
+      times.some((t) => !silent(t, q)))
+  );
+}
+function due(now, d, last) {
+  if (d.paused) return null;
+  return nextSlot(
+    now,
+    d.zone,
+    d.times.filter((t) => !silent(t, d.quiet)),
+    last,
+  );
+}
+function record(v, now) {
+  const { subscription, times, zone, lang, quiet, days } = v;
+  return {
+    expires: days === 'ongoing' ? -1 : now + days * 86400000,
+    data: JSON.stringify({ subscription, times, zone, lang, quiet, days }),
+  };
+}
+function summary(row) {
+  if (!row) return { ok: true, active: false };
+  const { times, zone, lang, quiet, days, paused } = JSON.parse(row.data);
+  return {
+    ok: true,
+    active: true,
+    paused: !!paused,
+    times,
+    zone,
+    lang,
+    quiet,
+    days,
+    expires: row.expires === -1 ? null : row.expires,
+  };
+}
+const sql = {
+  cleanup: 'DELETE FROM subscriptions WHERE expires<>-1 AND expires<=?',
+  status:
+    'SELECT data,expires FROM subscriptions WHERE id=? AND (expires=-1 OR expires>?)',
+  pause:
+    "UPDATE subscriptions SET data=json_set(data,'$.paused',?) WHERE id=? AND (expires=-1 OR expires>?) RETURNING data,expires",
+  claim:
+    'UPDATE subscriptions SET last_slot=? WHERE id=? AND data=? AND expires=? AND (expires=-1 OR expires>?) AND last_slot<?',
+  revoke: 'DELETE FROM subscriptions WHERE id=? AND data=? AND expires=?',
+  save: `INSERT INTO subscriptions(id,endpoint,data,expires)
+ SELECT ?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM subscriptions WHERE endpoint=? AND id<>?)
+ AND ((SELECT count(*) FROM subscriptions) < ? OR EXISTS (SELECT 1 FROM subscriptions WHERE id=?))
+ ON CONFLICT(id) DO UPDATE SET endpoint=excluded.endpoint,
+ data=json_set(excluded.data,'$.paused',coalesce(json_extract(subscriptions.data,'$.paused'),0)),
+ expires=excluded.expires RETURNING data,expires`,
+};
+module.exports = {
+  record,
+  summary,
+  sql,
+  due,
+  hash,
+  endpointOK,
+  validate,
+  slot,
+  nextSlot,
+};

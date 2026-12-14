@@ -5,7 +5,11 @@ Check the bundle with `npx wrangler@4 deploy -c wrangler.example.jsonc --dry-run
 Deploy with Wrangler from the checkout because the bundle imports the shared
 policy from ../push-server. Do not paste worker.mjs alone into the dashboard.
 
-## Rollout
+Read the [shared contract](../docs/architecture.md) and [security gates](../SECURITY.md)
+before planning deployment. The existing schema supports ongoing registrations.
+Old cleanup code would delete them. Do not run it against the updated database.
+
+## Rollout after review and authorization
 
 1. Verify the existing Worker, dedicated D1 binding DB, routes, variables and
    secrets. Copy wrangler.example.jsonc to ignored wrangler.jsonc, replacing
@@ -40,11 +44,11 @@ Restrict access to D1 and review provider retention including backups.
 
 The client generates a random deletion token. Its SHA-256 digest identifies
 the row. A pilot code alone cannot replace another token's endpoint. Only
-subscription data, language, local times, zone, expiry and delivery state
+subscription data, language, local times, quiet hours, zone, duration, optional expiry, pause and delivery state
 are stored. The browser must resubmit after a timezone change.
 
 Delivery is best effort. Each local minute is claimed before sending, with
 no replay after a transient failure or clock rollback. Provider 404/410
 responses remove the matching registration. A push already in flight can
-arrive after deletion. Pause with PUSH_ENABLED=false, retaining the DB,
+arrive after deletion. For an operator-wide pause use PUSH_ENABLED=false, retaining the DB,
 cron and RATE_SECRET for cleanup and token-based deletion.

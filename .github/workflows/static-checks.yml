@@ -16,3 +16,5 @@ jobs:
           node-version: 24
       - run: npm ci --ignore-scripts && npm test
         working-directory: push-worker
+      - run: npm ci --ignore-scripts && npm test
+        working-directory: push-server

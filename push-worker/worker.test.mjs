@@ -223,3 +223,123 @@ test('expiry cleanup while paused and removal on provider revocation', async () 
   assert.equal(rows().length, 0);
   assert.equal(sql.prepare('SELECT count(*) n FROM push_limits').get().n, 0);
 });
+
+test('ongoing requires explicit consent, survives 120 days, and respects owner pause across edits', async (t) => {
+  const { env, call, data, now, rows } = setup();
+  t.mock.timers.enable({ apis: ['Date'], now });
+  const plan = { ...data, days: 'ongoing' };
+  for (const patch of [
+    {},
+    { ongoing: false },
+    { ongoing: 'true' },
+    { ongoing: true, days: 30 },
+    { ongoing: true, days: null },
+  ]) {
+    assert.equal((await call('subscribe', { ...plan, ...patch })).status, 400);
+  }
+  assert.equal(rows().length, 0);
+  plan.ongoing = true;
+  const id = { token: data.token };
+  assert.equal((await (await call('subscribe', plan)).json()).expires, null);
+  assert.equal(
+    (await (await call('pause', { token: key() })).json()).active,
+    false,
+  );
+  const status = await (await call('status', id)).json();
+  assert.equal(status.paused, false);
+  for (const field of [
+    'token',
+    'pilotCode',
+    'subscription',
+    'endpoint',
+    'keys',
+  ])
+    assert.ok(!(field in status));
+  env.PUSH_ENABLED = 'false';
+  assert.equal((await (await call('pause', id)).json()).paused, true);
+  assert.equal((await call('resume', id)).status, 503);
+  env.PUSH_ENABLED = 'true';
+  assert.equal(
+    (await (await call('subscribe', { ...plan, lang: 'en' })).json()).paused,
+    true,
+  );
+  t.mock.timers.tick(120 * 86400000);
+  let sent = 0;
+  const send = async () => {
+    sent++;
+    return new Response(null, { status: 201 });
+  };
+  await tick(env, Date.now(), send);
+  assert.equal(sent, 0);
+  assert.equal(rows().length, 1);
+  assert.equal((await (await call('resume', id)).json()).paused, false);
+  await tick(env, Date.now(), send);
+  assert.equal(sent, 1);
+  await call('unsubscribe', id);
+  assert.equal(rows().length, 0);
+});
+
+test('finite and legacy plans never extend on pause or resume', async (t) => {
+  const { env, call, data, now, rows, sql } = setup();
+  t.mock.timers.enable({ apis: ['Date'], now });
+  for (const days of [7, 30, 90]) {
+    const start = Date.now(),
+      id = { token: data.token };
+    const response = await (await call('subscribe', { ...data, days })).json();
+    assert.equal(response.expires, start + days * 86400000);
+    sql.exec(
+      "UPDATE subscriptions SET data=json_remove(data,'$.days','$.quiet','$.paused')",
+    );
+    await call('pause', id);
+    t.mock.timers.tick(86400000);
+    assert.equal(
+      (await (await call('resume', id)).json()).expires,
+      response.expires,
+    );
+    await call('pause', id);
+    t.mock.timers.tick((days - 1) * 86400000);
+    assert.equal((await (await call('resume', id)).json()).active, false);
+    await tick(env, Date.now(), () => assert.fail());
+    assert.equal(rows().length, 0);
+  }
+});
+
+test('quiet hours use local wall time and allow the end minute', async () => {
+  const { data, call } = setup();
+  const plan = {
+    ...data,
+    zone: 'UTC',
+    times: ['22:00', '01:00', '07:00'],
+    quiet: ['22:00', '07:00'],
+  };
+  for (const quiet of [
+    ['04:00', '04:00'],
+    ['24:00', '12:00'],
+    ['21:30', '08:00'],
+    ['xx'],
+    {},
+  ]) {
+    assert.equal((await call('subscribe', { ...plan, quiet })).status, 400);
+  }
+  assert.equal((await call('subscribe', plan)).status, 200);
+  for (const hour of ['22', '01', '07'])
+    assert.equal(
+      !!policy.due(new Date('2026-01-01T' + hour + ':00Z'), plan, ''),
+      hour === '07',
+    );
+  plan.quiet = ['06:00', '09:00'];
+  assert.equal(policy.due(new Date('2026-01-01T07:00Z'), plan, ''), null);
+});
+
+test('pause invalidates already read snapshots and stale claims', async () => {
+  const { data, call, rows, sql } = setup();
+  await call('subscribe', data);
+  const row = rows()[0];
+  await call('pause', { token: data.token });
+  assert.equal(
+    sql
+      .prepare(policy.sql.claim)
+      .run('slot', row.id, row.data, row.expires, Date.now(), 'slot').changes,
+    0,
+  );
+});

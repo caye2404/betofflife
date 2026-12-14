@@ -1,3 +1,4 @@
+-- expires is a UTC timestamp in milliseconds or -1 for explicit ongoing consent.
 CREATE TABLE IF NOT EXISTS subscriptions (
  id TEXT PRIMARY KEY, endpoint TEXT UNIQUE NOT NULL,
  data TEXT NOT NULL, expires INTEGER NOT NULL,
