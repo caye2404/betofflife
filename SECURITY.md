@@ -1,0 +1,40 @@
+# Seguridad y privacidad
+
+Durante la evaluación se mantiene la activación pública de Web Push deshabilitada.
+No incluir secretos, URLs de entrega, códigos, tokens, capturas de datos personales
+ni relatos en incidencias, telemetría o registros. Usar datos ficticios. Comunicar
+problemas sensibles en privado a CayeLab por un canal verificado. Si el repositorio
+ofrece reporte privado de vulnerabilidades, usarlo. Falta verificar y publicar un
+canal de contacto antes del lanzamiento.
+
+Ante incidentes, delimitar alcance, documentar sin datos privados, coordinar con el
+responsable la contención y rotación de claves afectadas, añadir una regresión y
+verificar la corrección antes de reabrir. Solicitar autorización para suspender una
+función o efectuar cambios de producción.
+
+## Límites que deben revisarse antes del piloto
+
+- Un token aleatorio de 32 bytes permite gestionar un registro. No compartirlo.
+  Una aplicación del mismo origen puede acceder a localStorage. GitHub Pages
+  comparte el origen entre rutas del mismo titular. Revisar aislamiento en origen
+  dedicado, política de contenido y dependencias antes de usar datos reales.
+- CORS restringe navegadores. El código del piloto y el token son controles
+  separados. No equivalen a verificar la identidad del titular del dispositivo.
+  Revisar acreditación del endpoint, rotación, recuperación ante pérdida del
+  token y revocación fuera de la app, especialmente para planes indefinidos.
+- Sin token, el navegador puede solicitar solo la baja si conserva la suscripción.
+  El valor derivado de sus claves autoriza esa baja. Tratarlo como secreto,
+  excluirlo de registros y protegerlo con HTTPS. No verifica identidad personal.
+  Si también se pierde la suscripción, puede quedar un registro remoto. En pausa
+  no hay entregas que permitan detectar un rechazo del proveedor. Definir con
+  CayeLab un canal privado de borrado y una política para registros huérfanos
+  sin imponer un vencimiento al acompañamiento.
+- Exigir HTTPS, mínimo privilegio, D1 exclusivo, límites en el borde y control
+  de costos. No registrar cuerpos. Revisar retención de copias, acceso de
+  operadores y registro de solicitudes del proveedor. Los límites por IP
+  no garantizan protección frente al abuso distribuido.
+- Verificar permisos del sistema, baja, cambio de dispositivo, pérdida de red,
+  entregas en curso, actualización del service worker y texto de pantalla bloqueada.
+  El sistema puede mostrar nombre, origen o icono aunque el mensaje sea neutro.
+
+Ver [ciclo de datos y decisiones](docs/architecture.md) y [criterios de lanzamiento](docs/release-checklist.md).

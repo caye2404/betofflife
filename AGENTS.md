@@ -1,0 +1,45 @@
+# BetOffLife · CayeLab
+
+Antes de editar, leer este archivo, [estado](PROJECT_STATUS.md), [hoja de ruta](ROADMAP.md),
+[seguridad](SECURITY.md), [arquitectura](docs/architecture.md), README y los documentos
+del módulo. Revisar ramas, PR, cambios locales, workflows, almacenamiento y caché.
+Establecer y registrar una línea base. Conservar el trabajo concurrente.
+
+- Acompañamiento gratuito, abierto y voluntario. Herramientas esenciales sin cuenta,
+  publicidad, pagos, presión ni seguimiento. No es tratamiento ni atención de urgencias.
+  Respetar [los principios de diseño](docs/human-centered-design.md).
+- Conservar funcionalidades, datos, idiomas, accesibilidad, pruebas, documentación y
+  funcionamiento offline. No reiniciar progresos por recaída o tiempo transcurrido.
+  No borrar archivos ni reestructurar masivamente sin justificación y permiso.
+- Diseñar primero para móvil. Probar teclado, foco visible, lector de pantalla, texto
+  ampliado, movimiento reducido y los tres idiomas ES, EN, PT. Mantener el acceso
+  rápido a ayuda. Sin rankings, testimonios inventados ni promesas de entrega.
+- No exponer secretos, datos de personas ni información privada del fundador.
+  Separar progreso local, avisos y comunidad. Usar datos sintéticos en pruebas.
+  No reutilizar bases de otros proyectos ni conectar bancos.
+- No fusionar la PR #15 sin revisión y autorización. Mantener Web Push desactivado
+  hasta verificar seguridad y funcionamiento. No habilitar comunidad sin las
+  [garantías de moderación](docs/community-safety.md). No simular presencia.
+- Requerir autorización para monetización, facturación, infraestructura productiva,
+  operaciones destructivas y distribución. No desactivar funciones por problemas
+  sin documentar el riesgo y obtener permiso.
+- Ejecutar las [pruebas](PROJECT_STATUS.md), revisar diferencias y actualizar estado,
+  historial y decisiones. Separar simulaciones, CI y evidencia en equipos reales.
+  No presentar cambios locales como publicados.
+
+## Autonomía y entregas
+
+- Trabajar de forma autónoma en cambios técnicos seguros y reversibles dentro de
+  la fase activa. Si aparece un bloqueo, documentarlo y continuar con la siguiente
+  tarea segura de esa fase. Mantener el orden de las siete fases en ROADMAP.md.
+- Mantener la opción de avisos sin fecha final con consentimiento explícito,
+  horarios configurables, pausa, reanudación y baja independiente del progreso.
+  Conservar también los períodos voluntarios. Nunca eliminar ni reiniciar el
+  progreso de una persona por cambios técnicos o de suscripción.
+- Ejecutar regresiones antes de cada entrega. Documentar solo resultados observados.
+  Actualizar AGENTS.md y ROADMAP.md cuando cambien las reglas o las prioridades.
+  Registrar commits verificables en la rama de trabajo y contrastar el SHA remoto.
+- Para la PR #15 se autoriza subir correcciones a codex/cloudflare-push-pilot.
+  Se requiere autorización expresa adicional para fusionar a main, desplegar o
+  activar servicios en producción, gastar dinero, quitar funcionalidades o hacer
+  operaciones destructivas. No pedir permiso por cada ajuste técnico menor.
