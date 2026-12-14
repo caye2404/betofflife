@@ -43,3 +43,11 @@ Establecer y registrar una línea base. Conservar el trabajo concurrente.
   Se requiere autorización expresa adicional para fusionar a main, desplegar o
   activar servicios en producción, gastar dinero, quitar funcionalidades o hacer
   operaciones destructivas. No pedir permiso por cada ajuste técnico menor.
+
+## Prioridad temporal de seguridad
+
+Suspender funciones secundarias. Revisar amenazas, aislamiento, identidad, consentimiento,
+regresiones y revisión independiente, en ese orden. Trabajar en ramas y PR pequeños
+sin modificar #15. Solo infraestructura dedicada con aprobación previa. Probar con
+identidades sintéticas. Separar resultados simulados, de integración y reales.
+Nunca subir diarios, credenciales ni datos personales a logs, URLs o cachés.
