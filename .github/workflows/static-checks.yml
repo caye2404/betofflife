@@ -18,3 +18,5 @@ jobs:
         working-directory: push-worker
       - run: npm ci --ignore-scripts && npm test
         working-directory: push-server
+      - run: npm ci --ignore-scripts && npm test
+        working-directory: account

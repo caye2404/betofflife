@@ -1,5 +1,6 @@
 # Prioridades de BetOffLife
 
+**Prioridad temporal.** Suspender las funciones secundarias. A y B incluyen el modelo de amenazas y RLS local. Siguen C autenticación, D consentimiento y privacidad, E regresiones y F revisión independiente. No activar servicios.
 Seguir el orden salvo dependencia, riesgo de seguridad o autorización de CayeLab.
 La hoja de ruta no autoriza cambios en la misión, gastos ni publicaciones.
 
