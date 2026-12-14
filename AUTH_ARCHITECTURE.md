@@ -54,3 +54,23 @@ Referencias de Supabase [PKCE](https://supabase.com/docs/guides/auth/sessions/pk
 [Google](https://supabase.com/docs/guides/auth/social-login/auth-google),
 [RLS](https://supabase.com/docs/guides/database/postgres/row-level-security) y
 [plantillas](https://supabase.com/docs/guides/auth/auth-email-templates).
+
+## Límites del laboratorio
+
+[Perfil local HTTPS](docs/private-lab.md) con un único host. Ventanas fijas
+de un minuto por proceso. Además de 20 intentos de autenticación hay 20 retornos
+OAuth y 180 operaciones ordinarias por dirección. Cerrar una sesión existente
+tiene una vía separada con comprobación de origen y vínculo de sesión.
+Por correo normalizado se admiten tres solicitudes combinadas de registro o
+recuperación con respuesta uniforme y ocho de inicio, verificación o cambio
+por recuperación. El contador en RAM usa HMAC con clave aleatoria efímera.
+Por propietario se admiten tres solicitudes de código de baja y cinco intentos
+de verificación por minuto. La ventana de baja nunca supera la sesión.
+Después de comprobar la identidad se vuelve a comprobar la vigencia y se consume
+el desafío antes de invocar el borrado administrativo.
+
+Los límites restringen abuso y pueden bloquear temporalmente a una persona.
+No cubren llamadas directas al proveedor. Mantener los controles del proveedor,
+límites por origen real en el borde y una revisión de accesibilidad de CAPTCHA
+antes de abrir el servicio. Pendiente medir tiempos de respuesta con identidades
+sintéticas y validar separación de propósitos de OTP en Supabase.

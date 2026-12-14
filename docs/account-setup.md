@@ -1,5 +1,8 @@
 # Preparación de una prueba privada de identidad
 
+Para una prueba reproducible en loopback, seguir la [variante privada](private-lab.md).
+Esta guía general corresponde a una arquitectura con proxy propio.
+
 Solo después de aprobación. No usar datos personales reales ni proyectos existentes
 de otros clientes. No introducir secretos en GitHub, comandos, capturas ni chats.
 

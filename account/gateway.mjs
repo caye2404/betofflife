@@ -1,4 +1,4 @@
-import { randomBytes } from 'node:crypto';
+import { createHmac, randomBytes } from 'node:crypto';
 import { createServer } from 'node:http';
 const opaque = () => randomBytes(32).toString('base64url');
 const minute = 60000;
@@ -42,9 +42,13 @@ export function gateway(origin, provider) {
   if (
     new URL(origin).origin !== origin ||
     !origin.startsWith('https://') ||
-    new URL(origin).hostname.endsWith('.github.io')
+    /(^|\.)github\.io\.?$/.test(new URL(origin).hostname)
   )
     throw Error('Dedicated HTTPS origin required');
+  // Ephemeral counter keys. Do not store email addresses in the limiter.
+  const key = randomBytes(32);
+  const bucketId = (value) =>
+    createHmac('sha256', key).update(value).digest('hex');
   const sessions = new Map(),
     flows = new Map(),
     limits = new Map();
@@ -102,9 +106,12 @@ export function gateway(origin, provider) {
       res.setHeader('Set-Cookie', cookie(sessionName, id, 1800));
     };
     try {
+      if (!/^\/api\/account\/[a-z-]+(?:\?[^#]*)?$/.test(req.url))
+        return send(403);
       const path = new URL(req.url, origin);
       const ip = req.socket.remoteAddress;
       if (req.method === 'GET' && path.pathname === callback) {
+        if (!limit('callback:' + ip, 20)) return send(429);
         const key = getCookie(req, flowName),
           flow = flows.get(key);
         flows.delete(key);
@@ -132,7 +139,7 @@ export function gateway(origin, provider) {
       )
         return send(403);
       const action = path.pathname.split('/').pop();
-      const x = await body(req);
+
       if (
         [
           'signup',
@@ -146,7 +153,11 @@ export function gateway(origin, provider) {
         ].includes(action)
       ) {
         if (!limit('auth:' + ip, 20)) return send(429);
-      } else if (!limit('api:' + ip, 180)) return send(429);
+      } else if (action !== 'logout' && !limit('api:' + ip, 180))
+        return send(429);
+      // Allow a valid session to close even when other buckets are full.
+      if (action === 'logout' && !sessions.has(sid)) return send(401);
+      const x = await body(req);
       if (action === 'google') {
         if (flows.size >= 500) return send(429);
         const client = provider.create();
@@ -162,6 +173,18 @@ export function gateway(origin, provider) {
         const target = new URL(result.url);
         if (
           target.origin !== provider.url ||
+          target.username ||
+          target.password ||
+          target.hash ||
+          [
+            'redirect_to',
+            'provider',
+            'code_challenge',
+            'code_challenge_method',
+          ].some((k) => target.searchParams.getAll(k).length !== 1) ||
+          !/^[A-Za-z0-9_-]{43}$/.test(
+            target.searchParams.get('code_challenge'),
+          ) ||
           target.pathname !== '/auth/v1/authorize' ||
           target.searchParams.get('redirect_to') !== origin + callback ||
           target.searchParams.get('provider') !== 'google' ||
@@ -192,6 +215,10 @@ export function gateway(origin, provider) {
             (action !== 'login' && password.length < 12))
         )
           throw Error();
+        const bucket = bucketId(email);
+        if (action === 'signup' || action === 'forgot') {
+          if (!limit('mail:' + bucket, 3)) return ok();
+        } else if (!limit('credentials:' + bucket, 8)) return send(429);
         const client = provider.create(),
           auth = client.auth;
         if (action === 'signup' || action === 'forgot') {
@@ -238,7 +265,8 @@ export function gateway(origin, provider) {
         return ok();
       }
       const user = identity(await client.auth.getUser());
-      if (user.id !== uid || sessions.get(sid) !== s) return send(401);
+      const current = () => sessions.get(sid) === s && s.until > Date.now();
+      if (user.id !== uid || !current()) return send(401);
       if (action === 'status') {
         const consent = checked(
           await client.from('bl_consent').select('granted_at').eq('owner', uid),
@@ -256,15 +284,15 @@ export function gateway(origin, provider) {
         return ok();
       }
       if (action === 'challenge') {
+        if (!limit('challenge:' + uid, 3)) return send(429);
         checked(
-          await provider
-            .create()
-            .auth.signInWithOtp({
-              email: user.email,
-              options: { shouldCreateUser: false },
-            }),
+          await provider.create().auth.signInWithOtp({
+            email: user.email,
+            options: { shouldCreateUser: false },
+          }),
         );
-        s.challengeUntil = Date.now() + 5 * minute;
+        if (!current()) return send(401);
+        s.challengeUntil = Math.min(s.until, Date.now() + 5 * minute);
         return ok();
       }
       if (action === 'delete') {
@@ -274,6 +302,8 @@ export function gateway(origin, provider) {
           x.confirm !== true
         )
           throw Error();
+        if (!limit('proof:' + uid, 5)) return send(429);
+        const challenge = s.challengeUntil;
         const proof = provider.create();
         const verified = identity(
           await proof.auth.verifyOtp({
@@ -282,7 +312,14 @@ export function gateway(origin, provider) {
             type: 'email',
           }),
         );
-        if (verified.id !== uid || sessions.get(sid) !== s) throw Error();
+        if (
+          verified.id !== uid ||
+          !current() ||
+          s.challengeUntil !== challenge ||
+          challenge <= Date.now()
+        )
+          throw Error();
+        delete s.challengeUntil;
         checked(await provider.deleteVerified(uid));
         invalidate(uid);
         res.setHeader('Set-Cookie', cookie(sessionName, '', 0));
@@ -311,7 +348,7 @@ export function gateway(origin, provider) {
         const consent = checked(
           await client.from('bl_consent').select('granted_at').eq('owner', uid),
         );
-        if (!consent.length) return send(403);
+        if (!current() || !consent.length) return send(403);
         const rows = [...new Set(x.steps)].map((step) => ({
           owner: uid,
           step,

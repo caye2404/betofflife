@@ -54,3 +54,16 @@ La rama de baja independiente añade una tercera vía opcional para registros si
 acceso al navegador. Proteger cancel.txt como una credencial. Ver el
 [procedimiento de baja](docs/architecture.md). Si no se generó o se perdieron
 todas las vías, la suscripción pausada podría quedar sin reclamar.
+
+## Revisión previa del entorno aislado
+
+- La [compilación de Pages](docs/origin-rollout.md) restringe los scripts al
+  propio origen. Persisten estilos inline heredados y el riesgo de comprometer
+  un recurso autorizado. No publicar recursos subidos por usuarios en ese origen.
+- El [laboratorio](docs/private-lab.md) usa HTTPS en loopback y no procesa
+  credenciales de producción. Requiere validar el emisor y los códigos de
+  recuperación y baja en un proyecto de ensayo antes de considerar el lanzamiento.
+- Ver [límites y sesiones](AUTH_ARCHITECTURE.md). Las pruebas locales de RLS,
+  borrado y revocación no garantizan la configuración de un servicio real.
+  El rollback de la aplicación no recupera cuentas borradas. Mantener una revisión
+  independiente previa y un plan de retención aprobado.
