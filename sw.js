@@ -1,14 +1,20 @@
-const CACHE='betofflife-shell-v022-privacy-freepledge1-calm3-calendar1-keyboard1-reflow1-caretype1-offlineroot1-maskable1-png5121-installstate1-careafterfallback1-push3-isolated1-center1-cancel1';const FILES=['./privacy.html','./privacy.js','./privacy.css','./index.html','./welcome.html','./advanced.html','./welcome.js','./global.html','./recovery.js','./academy.html','./academy.js','./academy-data.js','./manifest.webmanifest','./icon-192.png','./icon-512.svg','./icon-512.png','./icon-maskable.svg','./care.html','./care.js','./family.html','./professionals.html','./network.js','./collaboration.txt','./community.html','./community.js','./shield.html','./shield.js','./journey.html','./journey-data.js','./journey.js','./shell.css','./shell.js','./install.html','./install.js','./dashboard.html','./dashboard-data.js','./dashboard.js','./finance.html','./finance-data.js','./finance.js','./after.html','./after.js','./payday.html','./payday.js','./reminders.html','./reminders.js','./reminder-data.js','./push-config.js','./push-client.js','./today.html','./today.js','./privacy-sync.js'];self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES))));self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('betofflife-shell-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));// Only public shell entries in this registration. Never intercept account API,
+const CACHE='betofflife-shell-v022-privacy-freepledge1-calm3-calendar1-keyboard1-reflow1-caretype1-offlineroot1-maskable1-png5121-installstate1-careafterfallback1-push3-isolated1-center1-cancel1-origin1';const FILES=['./privacy.html','./privacy.js','./privacy.css','./index.html','./welcome.html','./advanced.html','./welcome.js','./global.html','./recovery.js','./academy.html','./academy.js','./academy-data.js','./manifest.webmanifest','./icon-192.png','./icon-512.svg','./icon-512.png','./icon-maskable.svg','./care.html','./care.js','./family.html','./professionals.html','./network.js','./collaboration.txt','./community.html','./community.js','./shield.html','./shield.js','./journey.html','./journey-data.js','./journey.js','./shell.css','./shell.js','./install.html','./install.js','./dashboard.html','./dashboard-data.js','./dashboard.js','./finance.html','./finance-data.js','./finance.js','./after.html','./after.js','./payday.html','./payday.js','./reminders.html','./reminders.js','./reminder-data.js','./push-config.js','./push-client.js','./today.html','./today.js','./privacy-sync.js'];const CLEAN_URLS=false;
+// Precache canonical URLs on Pages so navigations never replay a redirect.
+function canonical(url){
+ if(!CLEAN_URLS)return url;
+ return url.replace(/\/index\.html$/,'/').replace(/\.html$/,'');
+}
+self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(canonical)))));self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('betofflife-shell-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));// Only public shell entries in this registration. Never intercept account API,
  // callbacks, arbitrary queries or credential-bearing requests.
 const scope=new URL(self.registration.scope);
-const assets=new Set(FILES.map(file=>new URL(file,scope).href));
+const assets=new Set(FILES.map(file=>canonical(new URL(file,scope).href)));
 self.addEventListener('fetch',event=>{
  const r=event.request,url=new URL(r.url);
  if(r.method!=='GET'||url.origin!==scope.origin||r.headers.has('Authorization')||r.cache==='no-store')return;
  const navigation=r.mode==='navigate';
  if(url.search && !(navigation && /^\?lang=(es|en|pt)$/.test(url.search)))return;
  url.search='';url.hash='';
- const key=url.href===scope.href?new URL('index.html',scope).href:url.href;
+ const key=canonical(url.href===scope.href?new URL('index.html',scope).href:url.href);
  if(!assets.has(key))return;
  event.respondWith(fetch(r).catch(async()=>{
  const cache=await caches.open(CACHE);

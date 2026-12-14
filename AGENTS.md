@@ -51,3 +51,11 @@ regresiones y revisión independiente, en ese orden. Trabajar en ramas y PR pequ
 sin modificar #15. Solo infraestructura dedicada con aprobación previa. Probar con
 identidades sintéticas. Separar resultados simulados, de integración y reales.
 Nunca subir diarios, credenciales ni datos personales a logs, URLs o cachés.
+
+## Infraestructura aislada
+
+Ensayar el paquete público con infra/build.mjs y tests/origin-browser.cjs.
+Nunca publicar la raíz, una compilación lab ni una preview con datos personales.
+Revisar [integración y reversión](docs/origin-rollout.md). No redirigir el sitio
+de origen ni migrar registros automáticamente. No activar Sponsors, servicios,
+facturación, fusiones ni despliegues sin una decisión expresa del propietario.
