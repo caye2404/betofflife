@@ -38,3 +38,14 @@ función o efectuar cambios de producción.
   El sistema puede mostrar nombre, origen o icono aunque el mensaje sea neutro.
 
 Ver [ciclo de datos y decisiones](docs/architecture.md) y [criterios de lanzamiento](docs/release-checklist.md).
+
+## Revisión de identidad
+
+Consultar [amenazas](THREAT_MODEL.md). La migración de supabase/migrations se
+ensaya en PostgreSQL embebido con funciones de identidad simuladas. Solo se
+admiten actividades 1 a 90, sin texto libre y con consentimiento para agregar.
+RLS comprueba sesión vigente y propietario verificado en cada operación.
+El rol de servicio puede omitir RLS. No utilizarlo para sincronización.
+GitHub Pages no permite configurar libremente encabezados de seguridad ni
+aislar rutas como orígenes. Evaluar Cloudflare Pages en un subdominio exclusivo
+con encabezados y proxy dedicado, previa revisión de cuotas gratuitas.
