@@ -128,6 +128,12 @@ async function check(browser, worker, lang) {
   assert.equal(await page.evaluate(() => window.prompts), 0);
   await page.check('#ongoingConsent');
   await page.check('#quiet');
+  await page.check('#enable1');
+  await page.fill('#time1', '08:05');
+  await page.click('#pushOn');
+  assert.equal(await page.evaluate(() => window.prompts), 0);
+  assert.ok((await page.innerText('body')).includes('15 min'));
+  await page.uncheck('#enable1');
   await page.click('#pushOn');
   await page.waitForSelector('#pushPause:enabled');
   assert.equal(

@@ -7,6 +7,7 @@ const http = require('node:http'),
     hash,
     validate,
     due,
+    deliveryTTL,
     sql,
     summary,
     record,
@@ -202,10 +203,12 @@ async function tick() {
           ).changes
         )
           continue;
+        const ttl = deliveryTTL(Date.now(), d);
+        if (!ttl) continue;
         await webpush.sendNotification(
           d.subscription,
           JSON.stringify({ kind: 'bl-reminder', lang: d.lang }),
-          { TTL: 300, urgency: 'normal', timeout: 5000 },
+          { TTL: ttl, urgency: 'normal', timeout: 5000 },
         );
       } catch (e) {
         if (e.statusCode === 404 || e.statusCode === 410)

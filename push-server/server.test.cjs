@@ -36,12 +36,13 @@ test('Node loopback supports the same lifecycle without sending network pushes',
     return res.json();
   }
   const now = Date.now();
+  t.mock.timers.enable({ apis: ['Date'], now });
   const data = {
     ...id,
     pilotCode: process.env.PILOT_CODE,
     zone: 'UTC',
     lang: 'en',
-    times: [now, now + 60000].map((n) => slot(new Date(n), 'UTC').time),
+    times: [slot(new Date(now), 'UTC').time],
     days: 'ongoing',
     ongoing: true,
     subscription: {

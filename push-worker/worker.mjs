@@ -229,6 +229,9 @@ async function deliver(env, row, time, send) {
     .bind(slot, row.id, row.data, row.expires, Date.now(), slot)
     .run();
   if (!claim.meta.changes) return;
+  const ttl = policy.deliveryTTL(Date.now(),d);
+  if (!ttl) return;
+  payload.headers.ttl = String(ttl);
   const res = await send(subscription.endpoint, {
     ...payload,
     redirect: 'manual',

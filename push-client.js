@@ -136,6 +136,7 @@
     consent:
       'Quiero recibir avisos y conservar mi suscripción hasta que la cancele o deje de ser válida.',
     quiet: 'Horario de silencio',
+    spacing: 'Dejá al menos 15 minutos entre avisos diferentes.',
     from: 'Desde',
     until: 'Hasta',
     zone: 'Zona del dispositivo',
@@ -182,6 +183,7 @@
     consent:
       'I want alerts and agree to keep my subscription until I cancel or it becomes invalid.',
     quiet: 'Quiet hours',
+    spacing: 'Leave at least 15 minutes between different alerts.',
     from: 'From',
     until: 'Until',
     zone: 'Device time zone',
@@ -227,6 +229,7 @@
     consent:
       'Quero receber avisos e manter minha assinatura até cancelar ou até ela deixar de ser válida.',
     quiet: 'Horário de silêncio',
+    spacing: 'Deixe pelo menos 15 minutos entre avisos diferentes.',
     from: 'Das',
     until: 'Até',
     zone: 'Fuso horário do dispositivo',
@@ -473,6 +476,20 @@
             times.every((v) => (a < b ? v >= a && v < b : v >= a || v < b))))
       ) {
         notice = 'invalid';
+        return;
+      }
+      const minutes = [...new Set(times)].map(
+        (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3)),
+      );
+      if (
+        minutes.some((a, i) =>
+          minutes.slice(i + 1).some((b) => {
+            const gap = Math.abs(a - b);
+            return Math.min(gap, 1440 - gap) < 15;
+          }),
+        )
+      ) {
+        notice = 'spacing';
         return;
       }
       const pilotCode = $('pushCode').value;

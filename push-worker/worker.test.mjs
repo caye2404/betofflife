@@ -428,3 +428,48 @@ test('offline cancellation key only removes one plan and can rotate while paused
   assert.equal(rows().length, 1);
   assert.equal(rows()[0].endpoint, other.subscription.endpoint);
 });
+
+test('nearby alerts are rejected before persistence, including across midnight', async () => {
+  const { call, data, rows } = setup();
+  for (const times of [
+    ['08:00', '08:14'],
+    ['23:55', '00:03'],
+  ]) {
+    assert.equal((await call('subscribe', { ...data, times })).status, 400);
+  }
+  assert.equal(rows().length, 0);
+  assert.equal(
+    (await call('subscribe', { ...data, times: ['23:55', '00:10'] })).status,
+    200,
+  );
+});
+
+test('quiet hours shorten provider retries, including DST and a late tick', async (t) => {
+  const at = Date.parse('2026-01-01T21:59:30Z');
+  t.mock.timers.enable({ apis: ['Date'], now: at });
+  const { call, data, env } = setup();
+  const plan = {
+    ...data,
+    times: ['21:59'],
+    zone: 'UTC',
+    quiet: ['22:00', '07:00'],
+  };
+  assert.equal((await call('subscribe', plan)).status, 200);
+  let sends = 0;
+  await tick(env, at, async (url, payload) => {
+    assert.equal(Number(payload.headers.ttl), 25);
+    sends++;
+    return new Response(null, { status: 201 });
+  });
+  assert.equal(sends, 1);
+  assert.equal(policy.deliveryTTL(at + 26000, plan), 0);
+  assert.equal(policy.deliveryTTL(at + 30000, plan), 0);
+  assert.equal(policy.deliveryTTL(Date.parse('2026-01-02T07:00Z'), plan), 300);
+  assert.equal(
+    policy.deliveryTTL(Date.parse('2026-03-08T06:59:30Z'), {
+      zone: 'America/New_York',
+      quiet: ['02:30', '04:00'],
+    }),
+    25,
+  );
+});

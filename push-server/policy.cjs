@@ -36,6 +36,7 @@ function validate(x) {
     x.times.some(
       (t) => typeof t !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(t),
     ) ||
+    !spaced(x.times) ||
     !validPeriod(x) ||
     !validQuiet(x.quiet, x.times) ||
     !['es', 'en', 'pt'].includes(x.lang) ||
@@ -122,6 +123,31 @@ function validQuiet(q, times) {
       q[0] !== q[1] &&
       times.some((t) => !silent(t, q)))
   );
+}
+// Exact duplicates still collapse into a single slot. Existing plans remain valid.
+function spaced(times) {
+  const values = [...new Set(times)].map(
+    (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3)),
+  );
+  return values.every((a, i) =>
+    values.slice(i + 1).every((b) => {
+      const distance = Math.abs(a - b);
+      return Math.min(distance, 1440 - distance) >= 15;
+    }),
+  );
+}
+// Bound provider retries before quiet hours. Check actual local minutes so a
+// daylight-saving jump cannot extend the delivery window. Reserve 5s for I/O.
+function deliveryTTL(now, plan) {
+  if (!plan.quiet) return 300;
+  if (silent(slot(new Date(now), plan.zone).time, plan.quiet)) return 0;
+  const minute = now - (now % 60000);
+  for (let n = 1; n <= 6; n++) {
+    const next = minute + n * 60000;
+    if (silent(slot(new Date(next), plan.zone).time, plan.quiet))
+      return Math.max(0, Math.min(300, Math.floor((next - now) / 1000) - 5));
+  }
+  return 300;
 }
 function due(now, d, last) {
   if (d.paused) return null;
@@ -216,6 +242,7 @@ module.exports = {
   summary,
   sql,
   due,
+  deliveryTTL,
   hash,
   endpointOK,
   validate,
