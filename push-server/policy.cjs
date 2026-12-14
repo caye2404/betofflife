@@ -154,7 +154,30 @@ function summary(row) {
     expires: row.expires === -1 ? null : row.expires,
   };
 }
+// A domain-separated, deletion-only capability for the current browser.
+// Do not return it in status or persist it separately.
+function recoveryEndpoint(body) {
+  if (
+    body?.token !== undefined ||
+    !endpointOK(body?.endpoint) ||
+    typeof body?.proof !== 'string' ||
+    !/^[a-f0-9]{64}$/.test(body.proof)
+  )
+    return null;
+  return new URL(body.endpoint).href;
+}
+function matchesDevice(row, proof) {
+  const { endpoint, keys } = JSON.parse(row.data).subscription;
+  const expected = hash(
+    JSON.stringify(['betofflife-revoke-v1', endpoint, keys.p256dh, keys.auth]),
+  );
+  return crypto.timingSafeEqual(
+    Buffer.from(expected, 'hex'),
+    Buffer.from(proof, 'hex'),
+  );
+}
 const sql = {
+  device: 'SELECT id,data,expires FROM subscriptions WHERE endpoint=?',
   cleanup: 'DELETE FROM subscriptions WHERE expires<>-1 AND expires<=?',
   status:
     'SELECT data,expires FROM subscriptions WHERE id=? AND (expires=-1 OR expires>?)',
@@ -171,6 +194,8 @@ const sql = {
  expires=excluded.expires RETURNING data,expires`,
 };
 module.exports = {
+  recoveryEndpoint,
+  matchesDevice,
   record,
   summary,
   sql,

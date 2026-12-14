@@ -8,6 +8,10 @@
 #pushStatus{font-weight:650}
 </style></head><body><main><header><strong>BetOffLife</strong><select id="lang" aria-label="Language / Idioma"><option value="es">Español</option><option value="en">English</option><option value="pt">Português</option></select></header><section class="hero"><h1 data-r="title">Una voz que te acompaña</h1><p data-r="intro"></p><p class="phrase" id="phrase" aria-live="polite"></p><button id="next" data-r="next"></button></section><section><h2 data-r="schedule"></h2><p data-r="scheduleText"></p><div class="row"><label><input type="checkbox" id="enable0" checked><span data-r="morning"></span></label><input id="time0" type="time" aria-label="morning" value="08:00"></div><div class="row"><label><input type="checkbox" id="enable1" ><span data-r="afternoon"></span></label><input id="time1" type="time" aria-label="afternoon" value="13:00"></div><div class="row"><label><input type="checkbox" id="enable2" checked><span data-r="evening"></span></label><input id="time2" type="time" aria-label="evening" value="20:00"></div><label for="duration" data-r="days"></label><select id="duration"><option>7</option><option selected>30</option><option>90</option></select><p><button id="export" data-r="export"></button></p><p id="exportStatus" role="status"></p></section><section><h2 data-push="heading">Notificaciones con la app cerrada</h2><p id="pushPending" data-push="pending">Servicio en preparación.</p><div id="pushControls" hidden><p data-push="intro"></p>
 <p id="pushState" role="status"></p>
+<div id="deviceRecovery" hidden>
+<p data-push="recovery"></p>
+<button id="deviceOff" class="secondary" data-push="deviceOff"></button>
+</div>
 <div class="row">
 <button id="pushPause" class="secondary" data-push="pause" hidden></button>
 <button id="pushResume" class="secondary" data-push="resume" hidden></button>

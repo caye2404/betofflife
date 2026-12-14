@@ -3,7 +3,16 @@ const http = require('node:http'),
   crypto = require('node:crypto'),
   { DatabaseSync } = require('node:sqlite'),
   webpush = require('web-push'),
-  { hash, validate, due, sql, summary, record } = require('./policy.cjs');
+  {
+    hash,
+    validate,
+    due,
+    sql,
+    summary,
+    record,
+    recoveryEndpoint,
+    matchesDevice,
+  } = require('./policy.cjs');
 const env = process.env,
   origin = env.APP_ORIGIN || 'https://caye2404.github.io';
 if (
@@ -118,6 +127,18 @@ const server = http.createServer(async (req, res) => {
       req.method === 'POST'
     ) {
       const x = await body(req);
+      if (req.url === '/unsubscribe' && x?.proof !== undefined) {
+        const endpoint = recoveryEndpoint(x);
+        if (!endpoint) return reply(res, 400, { ok: false });
+        const row = statements.device.get(endpoint);
+        if (row) {
+          if (!matchesDevice(row, x.proof))
+            return reply(res, 403, { ok: false });
+          if (!statements.revoke.run(row.id, row.data, row.expires).changes)
+            return reply(res, 409, { ok: false });
+        }
+        return reply(res, 200, { ok: true });
+      }
       if (typeof x.token !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(x.token))
         return reply(res, 400, { ok: false });
       const id = hash(x.token);

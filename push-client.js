@@ -108,6 +108,13 @@
     ]);
   }
   Object.assign(T.es, {
+    resolveDevice:
+      'Cancelá primero los avisos anteriores de este navegador para vincular un plan nuevo.',
+    recovery:
+      'Hay una suscripción en este navegador sin un plan vinculado. Para cancelarla se enviarán su dirección de entrega y una prueba generada en este dispositivo. Se conserva tu progreso.',
+    deviceOff: 'Cancelar los avisos de este navegador',
+    retryDevice:
+      'No pudimos confirmar la baja. Conservá los datos del navegador y volvé a intentar con conexión.',
     plan: 'Avisos diarios',
     times:
       'Usá los horarios marcados arriba. Al guardar, el plazo empieza hoy. El calendario es independiente.',
@@ -135,6 +142,13 @@
       'La baja remota se confirmó. Revisá los permisos locales del navegador.',
   });
   Object.assign(T.en, {
+    resolveDevice:
+      'Cancel the previous alerts for this browser before linking a new plan.',
+    recovery:
+      'This browser has a subscription without a linked plan. Cancellation sends its delivery address and a proof generated on this device. Your progress stays intact.',
+    deviceOff: 'Cancel alerts for this browser',
+    retryDevice:
+      'Could not confirm removal. Keep your browser data and try again when online.',
     plan: 'Daily alerts',
     times:
       'Use the times selected above. Saving starts the period today. Calendar alerts are separate.',
@@ -160,6 +174,13 @@
     localFail: 'Remote deletion confirmed. Check local browser permissions.',
   });
   Object.assign(T.pt, {
+    resolveDevice:
+      'Cancele os avisos anteriores deste navegador antes de vincular um novo plano.',
+    recovery:
+      'Este navegador tem uma assinatura sem plano vinculado. O cancelamento envia o endereço de entrega e uma prova gerada neste dispositivo. Seu progresso será mantido.',
+    deviceOff: 'Cancelar os avisos deste navegador',
+    retryDevice:
+      'Não foi possível confirmar o cancelamento. Mantenha os dados do navegador e tente novamente com conexão.',
     plan: 'Avisos diários',
     times:
       'Use os horários marcados acima. Ao salvar, o prazo começa hoje. O calendário é independente.',
@@ -186,6 +207,12 @@
     localFail:
       'Exclusão remota confirmada. Verifique as permissões locais do navegador.',
   });
+  let orphan = null,
+    refreshPending = false,
+    channel;
+  function changed() {
+    channel?.postMessage('refresh');
+  }
   let state = null,
     notice = '',
     busy = false;
@@ -216,10 +243,12 @@
       : state
         ? l.none
         : '';
+    $('deviceRecovery').hidden = !orphan;
+    if (notice === 'resolveDevice') $('deviceOff').focus();
     $('pushPause').hidden = !state?.active || state.paused;
     $('pushResume').hidden = !state?.paused;
     try {
-      $('pushOff').hidden = !token();
+      $('pushOff').hidden = !!orphan || !token();
     } catch {
       $('pushOff').hidden = true;
     }
@@ -245,15 +274,57 @@
       busy = false;
       controls.forEach((e) => (e.disabled = false));
       showState();
+      if (refreshPending) {
+        refreshPending = false;
+        refresh();
+      }
     }
   }
   async function manage(path) {
     const result = await call('/' + path, { token: token() });
     if (!result.ok || typeof result.active !== 'boolean') throw Error();
     state = result;
+    if (path !== 'status') changed();
+  }
+  async function findDevice() {
+    const registration = await navigator.serviceWorker?.getRegistration?.();
+    return (await registration?.pushManager?.getSubscription()) || null;
+  }
+  async function cancelDevice() {
+    const previous = token();
+    const current = await findDevice();
+    if (!current || !orphan || current.endpoint !== orphan.endpoint)
+      throw Error();
+    const { endpoint, keys } = current.toJSON();
+    const normalized = new URL(endpoint).href;
+    const message = JSON.stringify([
+      'betofflife-revoke-v1',
+      normalized,
+      keys.p256dh,
+      keys.auth,
+    ]);
+    const bytes = await crypto.subtle.digest(
+      'SHA-256',
+      new TextEncoder().encode(message),
+    );
+    const proof = Array.from(new Uint8Array(bytes), (b) =>
+      b.toString(16).padStart(2, '0'),
+    ).join('');
+    // The browser subscription is the only remaining proof. Keep it on timeout.
+    notice = 'retryDevice';
+    if (!(await call('/unsubscribe', { endpoint: normalized, proof })).ok)
+      throw Error();
+    notice = 'localFail';
+    if (!(await current.unsubscribe())) throw Error();
+    if (previous && token() === previous) localStorage.removeItem(KEY);
+    orphan = null;
+    state = { active: false };
+    notice = 'offOk';
+    changed();
   }
   async function disable() {
     const id = token();
+    if (!id) throw Error();
     // Either side can fail independently. Keep the capability for retries.
     const [remote, local] = await Promise.allSettled([
       (async () => {
@@ -280,6 +351,7 @@
     }
     if (token() === id) localStorage.removeItem(KEY);
     notice = 'offOk';
+    changed();
   }
   window.BetOffLifeDisablePush = disable;
   if (!$('pushControls')) return;
@@ -296,9 +368,15 @@
   };
   $('pushPause').onclick = () => run(() => manage('pause'));
   $('pushResume').onclick = () => run(() => manage('resume'));
+  $('deviceOff').onclick = () => run(cancelDevice);
   $('pushOff').onclick = () => run(disable);
   $('pushOn').onclick = () =>
     run(async () => {
+      // Avoid replacing the only usable cancellation path with an unrelated token.
+      if (orphan && !token()) {
+        notice = 'resolveDevice';
+        return;
+      }
       const times = [0, 1, 2]
         .filter((i) => $('enable' + i).checked)
         .map((i) => $('time' + i).value);
@@ -349,25 +427,50 @@
       });
       if (!result.ok || !result.active) throw Error();
       state = result;
+      orphan = null;
+      changed();
       notice = 'saved';
       $('pushCode').value = '';
       $('ongoingConsent').checked = false;
     });
-  run(async () => {
-    try {
-      if (!token()) return;
-      await manage('status');
-      if (!state.active) return;
-      state.times.forEach((v, i) => ($('time' + i).value = v));
-      for (let i = 0; i < 3; i++)
-        $('enable' + i).checked = i < state.times.length;
-      if (state.days) $('pushDays').value = String(state.days);
-      $('quiet').checked = !!state.quiet;
-      if (state.quiet)
-        [$('quietFrom').value, $('quietUntil').value] = state.quiet;
-      options();
-    } catch {
-      notice = 'unknown';
+  function refresh(initial = false) {
+    if (busy) {
+      refreshPending = true;
+      return;
     }
+    run(async () => {
+      try {
+        orphan = null;
+        state = null;
+        if (token()) await manage('status');
+        if (!state?.active) {
+          orphan = await findDevice();
+          return;
+        }
+        if (!initial) return;
+        state.times.forEach((v, i) => ($('time' + i).value = v));
+        for (let i = 0; i < 3; i++)
+          $('enable' + i).checked = i < state.times.length;
+        if (state.days) $('pushDays').value = String(state.days);
+        $('quiet').checked = !!state.quiet;
+        if (state.quiet)
+          [$('quietFrom').value, $('quietUntil').value] = state.quiet;
+        options();
+      } catch {
+        notice = 'unknown';
+      }
+    });
+  }
+  // Other tabs send no schedule, endpoint or secret. Preserve unsaved form edits.
+  try {
+    channel = new BroadcastChannel('betofflife-push-state-v1');
+    channel.onmessage = () => refresh();
+  } catch {}
+  window.addEventListener('storage', (e) => {
+    if (e.key === null || e.key === KEY) refresh();
   });
+  window.addEventListener('pageshow', (e) => {
+    if (e.persisted) refresh();
+  });
+  refresh(true);
 })();

@@ -6,6 +6,10 @@ No se modificó la otra PR abierta sobre calendario. Estos resultados correspond
 a la revisión local descrita en [el historial](CHANGELOG.md). No indican que se
 haya fusionado, desplegado o activado. La configuración pública mantiene la URL nula.
 
+El commit 038a592 de la rama pasó [controles estáticos](https://github.com/caye2404/betofflife/actions/runs/49193976064)
+y [pruebas de navegador](https://github.com/caye2404/betofflife/actions/runs/49193976178).
+La siguiente revisión agrega la baja sin token y sincronización entre pestañas.
+
 ## Evidencia reproducible
 
 Desde la raíz, con Node 24, en un entorno de prueba sin datos de usuarios:
@@ -23,12 +27,13 @@ node tests/push-browser.cjs
 
 - Antes del ajuste pasaron 287 controles estáticos, cuatro pruebas de política,
   ocho del Worker y las pruebas de navegador de referencia.
-- Después pasaron 288 controles estáticos y 17 pruebas de backend (4 de política,
-  1 de Node con SQLite en memoria y 12 del Worker). Los controles estáticos
+- Después pasaron 288 controles estáticos y 18 pruebas de backend (4 de política,
+  1 de Node con SQLite en memoria y 13 del Worker). Los controles estáticos
   también invocan las cuatro pruebas de política. No contarlas dos veces.
 - Chromium local con Playwright verificó las 51 combinaciones móviles y sus rutas
   offline, escritorio, borrado entre pestañas, navegación y exportación. La prueba
-  adicional a 320 px cubrió ES, EN y PT con permisos y transporte simulados.
+  adicional a 320 px cubrió ES, EN y PT con permisos y transporte simulados,
+  dos pestañas, pérdida del token y reintento tras desconexión.
 - Wrangler en modo dry-run empaquetó el Worker. En una comprobación adicional con
   Miniflare y D1 local se probó alta indefinida, pausa, estado, reanudación,
   envío a un receptor simulado y baja. El tiempo de 120 días se simuló en la
@@ -40,7 +45,7 @@ node tests/push-browser.cjs
 
 ## Próximas condiciones
 
-Resolver [aislamiento, revocación y pérdida del token](SECURITY.md), validar
+Resolver [aislamiento y pérdida simultánea de token y suscripción](SECURITY.md), validar
 compatibilidad de todos los procesos de limpieza y revisar el manejo de datos.
 Mantener los [criterios de lanzamiento](docs/release-checklist.md). La comunidad
 sigue cerrada. No hay distribución Android ni servicios clínicos habilitados.

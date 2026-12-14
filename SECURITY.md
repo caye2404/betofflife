@@ -22,7 +22,10 @@ función o efectuar cambios de producción.
   separados. No equivalen a verificar la identidad del titular del dispositivo.
   Revisar acreditación del endpoint, rotación, recuperación ante pérdida del
   token y revocación fuera de la app, especialmente para planes indefinidos.
-- Si se pierde el token, una baja remota puede quedar sin confirmar. En pausa
+- Sin token, el navegador puede solicitar solo la baja si conserva la suscripción.
+  El valor derivado de sus claves autoriza esa baja. Tratarlo como secreto,
+  excluirlo de registros y protegerlo con HTTPS. No verifica identidad personal.
+  Si también se pierde la suscripción, puede quedar un registro remoto. En pausa
   no hay entregas que permitan detectar un rechazo del proveedor. Definir con
   CayeLab un canal privado de borrado y una política para registros huérfanos
   sin imponer un vencimiento al acompañamiento.

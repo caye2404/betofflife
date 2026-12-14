@@ -38,15 +38,16 @@ async function check(browser, worker, lang) {
       },
     },
   };
-  const page = await browser.newPage({
+  const context = await browser.newContext({
     viewport: { width: 320, height: 720 },
     serviceWorkers: 'block',
   });
+  const page = await context.newPage();
   page.setDefaultTimeout(5000);
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   let offline = false;
-  await page.route('**/*', async (route) => {
+  await page.context().route('**/*', async (route) => {
     const r = route.request(),
       url = new URL(r.url());
     if (url.origin === api) {
@@ -76,20 +77,35 @@ async function check(browser, worker, lang) {
       return route.abort();
     return route.fulfill({ path: path.join(root, file) });
   });
-  await page.addInitScript(
+  await page.context().addInitScript(
     (sub) => {
       window.prompts = 0;
       Notification.requestPermission = async () => {
         window.prompts++;
         return 'granted';
       };
-      const subscription = { toJSON: () => sub, unsubscribe: async () => true };
+      const subscription = {
+        endpoint: sub.endpoint,
+        toJSON: () => sub,
+        unsubscribe: async () => {
+          localStorage.removeItem('mock-sub');
+          return true;
+        },
+      };
+      const pushManager = {
+        getSubscription: async () =>
+          localStorage.getItem('mock-sub') ? subscription : null,
+        subscribe: async () => {
+          localStorage.setItem('mock-sub', 'true');
+          return subscription;
+        },
+      };
+
       Object.defineProperty(navigator, 'serviceWorker', {
         value: {
           register: async () => ({}),
-          ready: Promise.resolve({
-            pushManager: { getSubscription: async () => subscription },
-          }),
+          getRegistration: async () => ({ pushManager }),
+          ready: Promise.resolve({ pushManager }),
         },
       });
     },
@@ -124,7 +140,14 @@ async function check(browser, worker, lang) {
     ),
     true,
   );
+  const second = await page.context().newPage();
+  second.setDefaultTimeout(5000);
+  await second.goto(page.url());
+  await second.waitForSelector('#pushPause:enabled');
+  await second.fill('#time0', '10:45');
   await page.click('#pushPause');
+  await second.waitForSelector('#pushResume:enabled');
+  assert.equal(await second.inputValue('#time0'), '10:45');
   await page.waitForSelector('#pushResume:enabled');
   await page.reload();
   await page.waitForSelector('#pushResume:enabled');
@@ -146,12 +169,55 @@ async function check(browser, worker, lang) {
     await page.evaluate(() => localStorage.getItem('betofflife-journey-v1')),
     'preserve',
   );
+  await second.waitForSelector('#pushPause', { state: 'hidden' });
+  await second.waitForSelector('#pushResume', { state: 'hidden' });
+  await second.close();
+  await page.fill('#pushCode', env.PILOT_CODE);
+  await page.check('#ongoingConsent');
+  await page.click('#pushOn');
+  await page.waitForSelector('#pushPause:enabled');
+  await page.evaluate(() =>
+    localStorage.removeItem('betofflife-push-token-v1'),
+  );
+  await page.reload();
+  await page.waitForSelector('#deviceOff:enabled');
+  await page.fill('#pushCode', env.PILOT_CODE);
+  await page.click('#pushOn');
+  assert.equal(
+    await page.evaluate(() => document.activeElement.id),
+    'deviceOff',
+  );
+  assert.equal(
+    await page.evaluate(() => localStorage.getItem('betofflife-push-token-v1')),
+    null,
+  );
+  assert.equal(await page.evaluate(() => window.prompts), 0);
+  offline = true;
+  await page.click('#deviceOff');
+  await page.waitForSelector('#deviceOff:enabled');
+  assert.equal(
+    await page.evaluate(() => localStorage.getItem('mock-sub')),
+    'true',
+  );
+  assert.equal(db.prepare('SELECT count(*) n FROM subscriptions').get().n, 1);
+  offline = false;
+  await page.click('#deviceOff');
+  await page.waitForSelector('#deviceOff', { state: 'hidden' });
+  assert.equal(db.prepare('SELECT count(*) n FROM subscriptions').get().n, 0);
+  assert.equal(
+    await page.evaluate(() => localStorage.getItem('mock-sub')),
+    null,
+  );
+  assert.equal(
+    await page.evaluate(() => localStorage.getItem('betofflife-journey-v1')),
+    'preserve',
+  );
   assert.deepEqual(errors, []);
-  await page.close();
+  await context.close();
   db.close();
   console.log(
     lang,
-    'consent, layout, pause, reload, resume, offline retry, deletion and progress passed',
+    'consent, layout, pause, reload, resume, offline retry, deletion, cross-tab updates, token loss and progress passed',
   );
 }
 (async () => {

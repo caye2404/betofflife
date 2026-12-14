@@ -2,7 +2,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { randomBytes, createECDH } = require('node:crypto');
 const push = require('web-push');
-const { slot } = require('./policy.cjs');
+const { slot, hash } = require('./policy.cjs');
 
 test('Node loopback supports the same lifecycle without sending network pushes', async (t) => {
   const key = () => randomBytes(32).toString('base64url');
@@ -64,6 +64,13 @@ test('Node loopback supports the same lifecycle without sending network pushes',
     (await call('subscribe', { ...data, days: 30, ongoing: false })).expires >
       now,
   );
+  const { endpoint, keys } = data.subscription;
+  const proof = hash(
+    JSON.stringify(['betofflife-revoke-v1', endpoint, keys.p256dh, keys.auth]),
+  );
+  await call('unsubscribe', { endpoint, proof });
+  assert.equal((await call('status')).active, false);
+  await call('subscribe', data);
   await call('unsubscribe');
   assert.equal((await call('status')).active, false);
 });

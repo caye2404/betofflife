@@ -343,3 +343,46 @@ test('pause invalidates already read snapshots and stale claims', async () => {
     0,
   );
 });
+
+test('device proof can only revoke the exact subscription, including while paused', async () => {
+  const { env, call, data, rows } = setup();
+  const { endpoint, keys } = data.subscription;
+  const proof = policy.hash(
+    JSON.stringify(['betofflife-revoke-v1', endpoint, keys.p256dh, keys.auth]),
+  );
+  const body = { endpoint, proof };
+  await call('subscribe', { ...data, days: 'ongoing', ongoing: true });
+  await call('pause', { token: data.token });
+  for (const path of ['status', 'pause', 'resume'])
+    assert.equal((await call(path, body)).status, 400);
+  env.PUSH_ENABLED = 'false';
+  assert.equal(
+    (await call('unsubscribe', { endpoint, proof: '0'.repeat(64) })).status,
+    403,
+  );
+  assert.equal(
+    (await call('unsubscribe', { ...body, token: data.token })).status,
+    400,
+  );
+  assert.equal(
+    (await call('unsubscribe', { ...body, endpoint: 'https://example.org/' }))
+      .status,
+    400,
+  );
+  assert.equal(rows().length, 1);
+  for (let i = 0; i < 2; i++)
+    assert.deepEqual(await (await call('unsubscribe', body)).json(), {
+      ok: true,
+    });
+  assert.equal(rows().length, 0);
+  env.PUSH_ENABLED = 'true';
+  await call('subscribe', {
+    ...data,
+    subscription: {
+      endpoint,
+      keys: { ...keys, auth: randomBytes(16).toString('base64url') },
+    },
+  });
+  assert.equal((await call('unsubscribe', body)).status, 403);
+  assert.equal(rows().length, 1);
+});

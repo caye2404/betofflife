@@ -50,13 +50,34 @@ Los datos de una suscripción activa o pausada se conservan hasta baja, rechazo
 definitivo o vencimiento elegido. El cron limpia vencimientos y contadores D1
 incluso si se desactiva el envío. El contador por ruta, minuto e IP usa HMAC.
 
-POST /status, /pause, /resume y /unsubscribe requieren el token del registro.
+POST /status, /pause y /resume requieren el token del registro.
+POST /unsubscribe admite el token o una prueba exclusiva de baja.
 Estado devuelve solo el plan, sin endpoint ni claves. La baja es idempotente.
 Se intenta revocar en el navegador y en el servidor independientemente.
 Si algo falla, se conserva el token para reintentar. El borrado local de
 progreso no lo elimina. Cancelar primero si se desea borrar ambas cosas.
 Borrar todo el almacenamiento desde el navegador puede perder el acceso al
 registro. Revisar [riesgos pendientes](../SECURITY.md).
+
+## Baja cuando solo se conserva la suscripción del navegador
+
+La app consulta la suscripción local sin pedir permisos nuevos. Si no encuentra un
+plan vinculado, ofrece una acción explícita. Al pulsarla envía el endpoint y el
+SHA-256 de una lista JSON con la etiqueta betofflife-revoke-v1, el endpoint
+normalizado, p256dh y auth. El servidor compara en tiempo constante con el
+valor derivado de su registro. La baja comprueba que los datos y el vencimiento
+sigan coincidiendo. Repetirla sobre una fila ya ausente devuelve éxito.
+La prueba no permite leer el plan, modificarlo ni reanudarlo. Es reutilizable
+mientras siga vigente esa misma combinación de endpoint y claves. No registrarla.
+
+En esta vía se espera confirmación remota antes de revocar en el navegador
+para no perder la única credencial disponible. Sin conexión se puede reintentar.
+Si se pierden ambas credenciales, no hay recuperación automática.
+
+Las pestañas reciben una señal sin datos mediante BroadcastChannel y vuelven
+a consultar el estado. Los cambios del token también generan eventos de
+almacenamiento. Los formularios en edición no se reemplazan. La sincronización
+es de mejor esfuerzo y no constituye un bloqueo entre escritores.
 
 ## Capacidad
 

@@ -146,6 +146,19 @@ async function handle(req, env) {
       return reply(400);
     }
     if (path === '/subscribe') return await register(env, x, reply);
+    if (path === '/unsubscribe' && x?.proof !== undefined) {
+      const endpoint = policy.recoveryEndpoint(x);
+      if (!endpoint) return reply(400);
+      const row = await env.DB.prepare(sql.device).bind(endpoint).first();
+      if (row) {
+        if (!policy.matchesDevice(row, x.proof)) return reply(403);
+        const deleted = await env.DB.prepare(sql.revoke)
+          .bind(row.id, row.data, row.expires)
+          .run();
+        if (!deleted.meta.changes) return reply(409);
+      }
+      return reply(200, { ok: true });
+    }
     if (typeof x?.token !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(x.token))
       return reply(400);
     const id = hash(x.token);

@@ -2,6 +2,11 @@
 
 ## En revisión · fase 1
 
+- Baja voluntaria sin token cuando el navegador todavía tiene las claves.
+  Si falla la red, se conserva la suscripción para reintentar.
+- Sincronización del estado de avisos entre pestañas sin transmitir el plan
+  por el canal local ni sobrescribir horarios en edición.
+
 - Consentimiento para avisos sin fecha final, plazos opcionales y silencio diario.
 - Estado, pausa, reanudación y baja independiente del progreso en ES, EN y PT.
 - Política compartida para D1 y SQLite, pruebas de compatibilidad, gestión de

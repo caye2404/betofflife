@@ -3,8 +3,10 @@
 Seguir el orden salvo dependencia, riesgo de seguridad o autorización de CayeLab.
 La hoja de ruta no autoriza cambios en la misión, gastos ni publicaciones.
 
-1. **Estabilización en curso.** Ya se implementaron los planes voluntarios y la pausa en la rama de trabajo. Priorizar la baja ante pérdida del token, la sincronización entre pestañas y el aislamiento del piloto. Revisar la PR #15, ciclo de avisos y retención,
-   cobertura de regresiones y aislamiento. Cerrar los riesgos de [seguridad](SECURITY.md).
+1. **Estabilización en curso.** La rama incluye planes voluntarios, pausa,
+   actualización entre pestañas y baja desde el navegador si aún conserva su
+   suscripción. Priorizar el aislamiento del origen, la recuperación al perder
+   ambas credenciales, la revisión de la PR #15 y las [condiciones de seguridad](SECURITY.md).
 2. **Calidad.** Verificar lectores de pantalla, zoom, traducciones, navegación por
    necesidad, persistencia, rendimiento y actualización de caché offline.
 3. **Acompañamiento.** Mejorar mensajes, ejercicios, hábitos, metas, apoyo tras una
