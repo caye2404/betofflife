@@ -16,7 +16,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Install pinned browser test library
-        run: npm install --no-save --package-lock=false --ignore-scripts --prefix tests playwright@1.65.2
+        run: npm install --no-save --package-lock=false --ignore-scripts --prefix tests playwright@1.65.2 axe-core@4.14.1
       - name: Install Chromium
         run: tests/node_modules/.bin/playwright install --with-deps chromium
       - name: Run browser smoke checks
@@ -29,5 +29,6 @@ jobs:
       - run: node tests/privacy-browser.cjs
       - run: node tests/journal-browser.cjs
       - run: node tests/origin-browser.cjs
+      - run: node tests/release-browser.cjs
       - run: node tests/migration-browser.cjs
       - run: node tests/stability-browser.cjs --from-stable

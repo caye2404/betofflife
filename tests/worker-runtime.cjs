@@ -71,6 +71,14 @@ async function run() {
       .map((s) => s.trim())
       .filter(Boolean);
     await db.batch(ddl.map((s) => db.prepare(s)));
+    const check = readFileSync(
+      require.resolve('../push-worker/check.sql'),
+      'utf8',
+    )
+      .replace(/^--.*$/gm, '')
+      .trim();
+    assert.equal((await db.prepare(check).first()).compatible, 1);
+    console.log('D1 structure and unique endpoint verified');
     const post = async (path, data) => {
       const response = await mf.dispatchFetch(worker + '/' + path, {
         method: 'POST',

@@ -12,7 +12,7 @@
   ],
   "vars": {
     "PUSH_ENABLED": "false",
-    "APP_ORIGIN": "https://caye2404.github.io",
+    "APP_ORIGIN": "https://phone.example.invalid",
   },
   "triggers": { "crons": ["* * * * *"] },
 }

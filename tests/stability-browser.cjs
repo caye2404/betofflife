@@ -76,6 +76,23 @@ async function check(browser, base) {
       done: Array(90).fill(true),
       notes: { 0: 'synthetic-only' },
     }),
+    'betofflife-recovery-v1': JSON.stringify({
+      checks: [false, false, true, false],
+      person: '',
+      action: '',
+      journal: [
+        { date: '2026-01-01T00:00:00Z', mood: 1, text: 'history-synthetic' },
+      ],
+    }),
+    'volver-v01': JSON.stringify({
+      journal: [
+        {
+          date: '2026-01-02T00:00:00Z',
+          mood: 'Bien',
+          note: 'legacy-synthetic',
+        },
+      ],
+    }),
     'other-project': 'sentinel',
   };
   await page.evaluate(async (values) => {
@@ -159,6 +176,12 @@ async function check(browser, base) {
     assert.equal(new URL(page.url()).pathname, prefix + 'care.html');
     assert.equal(await page.locator('#steps li').count(), 4);
     assert.ok(await page.isVisible('#support'));
+    await open('global');
+    await page.locator('#appNav [data-route-view="journal"]').click();
+    assert.ok(
+      (await page.textContent('#journalEntries')).includes('history-synthetic'),
+    );
+    assert.ok(await page.isVisible('#journal-offer'));
     await open('after');
     assert.ok(await page.isVisible('#sos'));
     assert.equal(await page.locator('#checks input').count(), 3);

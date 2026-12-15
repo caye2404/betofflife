@@ -23,7 +23,7 @@ import { tick } from './worker.mjs';
 import policy from '../push-server/policy.cjs';
 
 const key = () => randomBytes(32).toString('base64url');
-const origin = 'https://caye2404.github.io';
+const origin = 'https://phone.example.test';
 function setup() {
   const sql = new DatabaseSync(':memory:');
   sql.exec(readFileSync(new URL('./schema.sql', import.meta.url), 'utf8'));
@@ -45,6 +45,7 @@ function setup() {
   const vapid = createECDH('prime256v1');
   const env = {
     DB,
+    APP_ORIGIN: origin,
     PUSH_ENABLED: 'true',
     PILOT_CODE: key(),
     RATE_SECRET: key(),
@@ -472,4 +473,49 @@ test('quiet hours shorten provider retries, including DST and a late tick', asyn
     }),
     25,
   );
+});
+
+import { generatePilotKeys, saveNewKeys } from './pilot-keys.mjs';
+test('private pilot requires an exact dedicated origin and matching VAPID keys', async () => {
+  const { env, call, data, rows, now } = setup();
+  const credentials = generatePilotKeys();
+  Object.assign(env, credentials);
+  data.pilotCode = credentials.PILOT_CODE;
+  assert.notEqual(credentials.PILOT_CODE, credentials.RATE_SECRET);
+  assert.throws(() =>
+    saveNewKeys(new URL('../pilot.json', import.meta.url).pathname),
+  );
+  assert.equal((await call('subscribe', data)).status, 200);
+  for (const source of [
+    undefined,
+    'http://phone.example.test',
+    'https://caye2404.github.io',
+    'https://example.test/app/',
+    'https://example.test/',
+  ]) {
+    env.APP_ORIGIN = source;
+    const response = await worker.fetch(req, env);
+    assert.equal((await response.json()).notifications, 'pending');
+    await tick(env, now, () => assert.fail());
+  }
+  env.APP_ORIGIN = origin;
+  env.VAPID_PRIVATE_KEY = generatePilotKeys().VAPID_PRIVATE_KEY;
+  assert.equal((await call('config')).status, 503);
+  assert.equal((await call('subscribe', data)).status, 503);
+  await tick(env, now, () => assert.fail());
+  assert.equal((await call('pause', { token: data.token })).status, 200);
+  assert.equal((await call('unsubscribe', { token: data.token })).status, 200);
+  assert.equal(rows().length, 0);
+});
+
+test('read-only D1 preflight distinguishes missing and compatible schemas without inspecting rows', () => {
+  const db = new DatabaseSync(':memory:');
+  const check = readFileSync(new URL('./check.sql', import.meta.url), 'utf8');
+  const schema = readFileSync(new URL('./schema.sql', import.meta.url), 'utf8');
+  assert.equal(db.prepare(check).get().compatible, 0);
+  db.exec(schema);
+  db.exec(schema);
+  db.exec('PRAGMA query_only = ON');
+  assert.equal(db.prepare(check).get().compatible, 1);
+  db.close();
 });

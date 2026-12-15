@@ -9,19 +9,16 @@ const { DatabaseSync } = require('node:sqlite');
 const root = path.resolve(__dirname, '..');
 const app = 'https://app.test',
   api = 'https://pilot.test';
-const key = () => randomBytes(32).toString('base64url');
 const publicKey = () =>
   createECDH('prime256v1').generateKeys().toString('base64url');
 async function check(browser, worker, lang) {
   const db = new DatabaseSync(':memory:');
   db.exec(readFileSync(path.join(root, 'push-worker/schema.sql'), 'utf8'));
+  const { generatePilotKeys } = await import('../push-worker/pilot-keys.mjs');
   const env = {
     APP_ORIGIN: app,
     PUSH_ENABLED: 'true',
-    PILOT_CODE: key(),
-    RATE_SECRET: key(),
-    VAPID_PUBLIC_KEY: publicKey(),
-    VAPID_PRIVATE_KEY: key(),
+    ...generatePilotKeys(),
     VAPID_SUBJECT: 'mailto:test@example.org',
     DB: {
       prepare(query) {

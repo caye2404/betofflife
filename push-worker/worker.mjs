@@ -1,4 +1,4 @@
-import { timingSafeEqual, createHmac } from 'node:crypto';
+import { timingSafeEqual, createHmac, createECDH } from 'node:crypto';
 import { Buffer } from 'node:buffer';
 import { buildPushPayload } from '@block65/webcrypto-web-push';
 import policy from '../push-server/policy.cjs';
@@ -7,6 +7,28 @@ const { hash, validate, endpointOK, due, record, summary, sql } = policy;
 const originDefault = 'https://caye2404.github.io';
 const cap = 15; // Allow a claim, a push and a possible removal per device on Free.
 
+// Do not enable registration or delivery on a shared Pages origin.
+// An existing subscription can still be paused or revoked when disabled.
+function validPilot(env) {
+  try {
+    const u = new URL(env.APP_ORIGIN);
+    if (
+      u.protocol !== 'https:' ||
+      u.origin !== env.APP_ORIGIN ||
+      /(^|\.)(github\.io|invalid)\.?$/i.test(u.hostname) ||
+      !/^[A-Za-z0-9_-]{43}$/.test(env.VAPID_PRIVATE_KEY) ||
+      !/^[A-Za-z0-9_-]{87}$/.test(env.VAPID_PUBLIC_KEY) ||
+      env.PILOT_CODE === env.RATE_SECRET
+    )
+      return false;
+    const key = createECDH('prime256v1');
+    key.setPrivateKey(Buffer.from(env.VAPID_PRIVATE_KEY, 'base64url'));
+    return key.getPublicKey().toString('base64url') === env.VAPID_PUBLIC_KEY;
+  } catch {
+    return false;
+  }
+}
+
 function ready(env) {
   return (
     env.RATE_SECRET?.length >= 32 &&
@@ -14,7 +36,8 @@ function ready(env) {
     env.PILOT_CODE?.length >= 24 &&
     env.VAPID_PRIVATE_KEY?.length === 43 &&
     env.VAPID_PUBLIC_KEY?.length === 87 &&
-    /^(mailto:|https:\/\/).+/.test(env.VAPID_SUBJECT)
+    /^(mailto:|https:\/\/)\S+$/.test(env.VAPID_SUBJECT) &&
+    validPilot(env)
   );
 }
 
@@ -229,7 +252,7 @@ async function deliver(env, row, time, send) {
     .bind(slot, row.id, row.data, row.expires, Date.now(), slot)
     .run();
   if (!claim.meta.changes) return;
-  const ttl = policy.deliveryTTL(Date.now(),d);
+  const ttl = policy.deliveryTTL(Date.now(), d);
   if (!ttl) return;
   payload.headers.ttl = String(ttl);
   const res = await send(subscription.endpoint, {

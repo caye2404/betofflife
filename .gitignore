@@ -11,3 +11,6 @@
 **/.supabase/
 supabase/.temp/
 client_secret*.json
+*pilot*keys*.json
+*.jks
+*.keystore
