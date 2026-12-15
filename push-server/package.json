@@ -7,7 +7,7 @@
   },
   "scripts": {
     "start": "node server.cjs",
-    "test": "node --test policy.test.cjs"
+    "test": "node --test policy.test.cjs server.test.cjs"
   },
   "dependencies": {
     "web-push": "3.6.7"

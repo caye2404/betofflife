@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="es" data-accounts="off">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; worker-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>BetOffLife · Mi privacidad</title>
+    <link rel="stylesheet" href="shell.css" />
+    <link rel="stylesheet" href="privacy.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <a id="home" href="index.html">BetOffLife</a>
+        <select id="lang" aria-label="Idioma / Language / Idioma">
+          <option value="es">Español</option>
+          <option value="en">English</option>
+          <option value="pt">Português</option>
+        </select>
+      </header>
+      <h1 data-msg="title">Mi privacidad</h1>
+      <p data-msg="intro"></p>
+      <section>
+        <h2 data-msg="device"></h2>
+        <p data-msg="stored"></p>
+        <details id="secureBackup">
+          <summary data-msg="secure"></summary>
+          <p id="protectHint" data-msg="protectHint"></p>
+          <label
+            ><span data-msg="protectPhrase"></span>
+            <input
+              type="password"
+              id="backupPass"
+              autocomplete="off"
+              maxlength="512"
+              aria-describedby="protectHint"
+            />
+          </label>
+          <label
+            ><span data-msg="protectRepeat"></span>
+            <input
+              type="password"
+              id="backupRepeat"
+              autocomplete="off"
+              maxlength="512"
+            />
+          </label>
+          <button id="protectExport" data-msg="protectExport"></button>
+          <label
+            ><span data-msg="protectFile"></span>
+            <input
+              type="file"
+              id="protectFile"
+              aria-describedby="warning"
+              accept=".json"
+            />
+          </label>
+          <button id="protectRestore" data-msg="protectRestore"></button>
+        </details>
+        <button id="localExport" data-msg="download"></button>
+        <button id="stepsExport" data-msg="stepsFile"></button>
+        <p data-msg="transfer"></p>
+        <label
+          ><span data-msg="import"></span
+          ><input type="file" id="import" accept=".json"
+        /></label>
+        <p data-msg="warning" id="warning"></p>
+        <label
+          ><span data-msg="restoreLocal"></span>
+          <input
+            type="file"
+            id="restoreLocal"
+            aria-describedby="warning"
+            accept=".json"
+          />
+        </label>
+        <p>
+          <a id="eraseLocal" href="care.html#privacy" data-msg="eraseLocal"></a>
+        </p>
+      </section>
+      <section>
+        <h2 data-msg="alerts"></h2>
+        <p data-msg="push"></p>
+        <a id="alerts" href="reminders.html" data-msg="manage"></a>
+      </section>
+      <section>
+        <h2 data-msg="account"></h2>
+        <p id="off" data-msg="off"></p>
+        <div hidden id="signedOut">
+          <p data-msg="explain"></p>
+          <label
+            ><span data-msg="email"></span
+            ><input
+              type="email"
+              autocomplete="email"
+              maxlength="254"
+              id="email"
+          /></label>
+          <label
+            ><span data-msg="password"></span
+            ><input
+              type="password"
+              id="password"
+              autocomplete="current-password"
+              maxlength="256"
+          /></label>
+          <button id="login" data-msg="login"></button
+          ><button id="signup" data-msg="signup"></button>
+          <button id="google" data-msg="google"></button>
+          <details id="codes">
+            <summary data-msg="codes"></summary>
+            <label
+              ><span data-msg="otp"></span
+              ><input
+                id="otp"
+                inputmode="numeric"
+                autocomplete="one-time-code"
+                maxlength="10"
+            /></label>
+            <button id="verify" data-msg="verify"></button>
+            <button id="forgot" data-msg="forgot"></button>
+            <label
+              ><span data-msg="newPass"></span
+              ><input
+                type="password"
+                autocomplete="new-password"
+                id="newPass"
+                maxlength="256"
+            /></label>
+            <button id="reset" data-msg="reset"></button>
+          </details>
+        </div>
+        <div hidden id="signedIn">
+          <strong id="identity"></strong>
+          <p data-msg="syncInfo"></p>
+          <p id="consentState"></p>
+          <button id="consent"></button>
+          <button id="sync" data-msg="sync"></button>
+          <button id="restore" data-msg="restore"></button>
+          <button id="export" data-msg="cloudExport"></button>
+          <h3 data-msg="sessions"></h3>
+          <p data-msg="sessionInfo"></p>
+          <button id="logout" data-msg="logout"></button>
+          <button id="others" data-msg="others"></button>
+          <details>
+            <summary data-msg="eraseMenu"></summary>
+            <p data-msg="eraseInfo"></p>
+            <button id="erase" data-msg="erase"></button>
+            <p data-msg="deleteInfo"></p>
+            <button id="challenge" data-msg="challenge"></button>
+            <label
+              ><span data-msg="proofLabel"></span
+              ><input
+                id="proof"
+                autocapitalize="none"
+                spellcheck="false"
+                maxlength="18"
+                autocomplete="off"
+            /></label>
+            <button id="delete" data-msg="delete"></button>
+          </details>
+        </div>
+      </section>
+      <p id="result" role="status" tabindex="-1"></p>
+      <footer data-msg="retention"></footer>
+    </main>
+    <script src="privacy-sync.js"></script>
+    <script src="journal.js"></script>
+    <script src="privacy.js"></script>
+    <script src="shell.js"></script>
+  </body>
+</html>

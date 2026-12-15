@@ -1,14 +1,23 @@
 # BetOffLife · CayeLab
 
+[Development rules](AGENTS.md) · [Verification](PROJECT_STATUS.md) · [Roadmap](ROADMAP.md) · [Changes](CHANGELOG.md) · [Security](SECURITY.md) · [Architecture](docs/architecture.md)
+
 Free, open-source gambling recovery tools. Development preview v0.22, not a clinical treatment or emergency service.
 
 - International entrance and essential recovery tools: Spanish, English, Portuguese.
 - Academy: 12 translated exercises; advanced Spanish tools retained.
-- Local browser data; not encrypted by the app. No account, advertising or analytics added by the app.
+- Local browser data with [optional journal encryption](docs/journal.md). Other records remain unencrypted. No account, advertising or analytics added by the app.
 - Community, professional network, native blocking and clinical review are not yet available.
-- Installation, offline behavior and real-device testing remain to be verified.
+- Offline routes have Chromium coverage. Physical device and installation checks remain pending.
 
 Open `index.html` on an HTTPS static host. GitHub Pages may require activation in Settings → Pages. Do not use real sensitive data during testing.
+
+## Current notification work (disabled)
+
+The [private pilot](docs/push-pilot.md) separates calendar export from optional
+Web Push. A user can choose a finite period or explicitly opt into ongoing
+reminders. Pause, resume and cancellation preserve personal progress.
+Earlier entries below describe historical milestones.
 
 ## v0.7
 Trilingual immediate-support page, copyable message to a trusted person, and deletion of known BetOffLife storage keys. Public evaluation beta; no emergency or professional service. Fixed duplicate reset control and HTML structure in recovery page. Browser/device and clinical testing still required.
