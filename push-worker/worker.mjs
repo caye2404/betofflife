@@ -18,6 +18,7 @@ function validPilot(env) {
       /(^|\.)(github\.io|invalid)\.?$/i.test(u.hostname) ||
       !/^[A-Za-z0-9_-]{43}$/.test(env.VAPID_PRIVATE_KEY) ||
       !/^[A-Za-z0-9_-]{87}$/.test(env.VAPID_PUBLIC_KEY) ||
+      !/^(?:[1-9]|1[0-5])$/.test(env.PILOT_DEVICE_LIMIT ?? '1') ||
       env.PILOT_CODE === env.RATE_SECRET
     )
       return false;
@@ -107,7 +108,8 @@ async function register(env, x, reply) {
       expires,
       subscription.endpoint,
       tokenHash,
-      cap,
+      // Atomic admission in sql.save. Never drop an existing device on change.
+      Number(env.PILOT_DEVICE_LIMIT ?? '1'),
       tokenHash,
     )
     .first();

@@ -1,7 +1,7 @@
 // Never print secrets, connect to Cloudflare or replace an existing key pair.
 import { createECDH, randomBytes } from 'node:crypto';
-import { writeFileSync, realpathSync } from 'node:fs';
-import { isAbsolute, dirname, resolve, sep } from 'node:path';
+import { writeFileSync, realpathSync, statSync } from 'node:fs';
+import { isAbsolute, dirname, resolve, sep, basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export function generatePilotKeys() {
@@ -30,10 +30,21 @@ export function saveNewKeys(path) {
   const folder = realpathSync(dirname(path));
   if (folder === root || folder.startsWith(root + sep))
     throw Error('Outside checkout only');
-  writeFileSync(path, JSON.stringify(generatePilotKeys()), {
-    mode: 0o600,
-    flag: 'wx',
-  });
+  const info = statSync(folder);
+  if (
+    !info.isDirectory() ||
+    info.uid !== process.getuid() ||
+    (info.mode & 0o077) !== 0
+  )
+    throw Error('Choose an owner-only directory');
+  writeFileSync(
+    join(folder, basename(path)),
+    JSON.stringify(generatePilotKeys()),
+    {
+      mode: 0o600,
+      flag: 'wx',
+    },
+  );
 }
 
 if (

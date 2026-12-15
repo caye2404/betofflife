@@ -165,8 +165,36 @@ test('persistent rate limit separates deletion and never stores raw IP', async (
   assert.equal((await call('unsubscribe', data)).status, 200);
 });
 
+test('single phone by default, including paused and ongoing subscriptions', async () => {
+  const { call, data, env, rows } = setup();
+  Object.assign(data, { days: 'ongoing', ongoing: true });
+  const token = data.token;
+  const second = {
+    ...data,
+    token: key(),
+    subscription: {
+      ...data.subscription,
+      endpoint: data.subscription.endpoint + '2',
+    },
+  };
+  assert.equal((await call('subscribe', data)).status, 200);
+  assert.equal((await call('pause', { token })).status, 200);
+  assert.equal((await call('subscribe', second)).status, 409);
+  assert.equal((await call('subscribe', data)).status, 200);
+  assert.equal(rows().length, 1);
+  assert.equal((await call('resume', { token })).status, 200);
+  for (const value of ['0', '2.0', '16', ' ', 'many']) {
+    env.PILOT_DEVICE_LIMIT = value;
+    assert.equal((await call('config')).status, 503);
+  }
+  assert.equal((await call('unsubscribe', { token })).status, 200);
+  assert.equal(rows().length, 0);
+  env.PILOT_DEVICE_LIMIT = '1';
+  assert.equal((await call('subscribe', second)).status, 200);
+});
 test('pilot capacity still allows updates', async () => {
-  const { call, data } = setup();
+  const { call, data, env } = setup();
+  env.PILOT_DEVICE_LIMIT = '15';
   for (let i = 0; i < 16; i++) {
     const res = await call(
       'subscribe',
@@ -390,6 +418,7 @@ test('device proof can only revoke the exact subscription, including while pause
 
 test('offline cancellation key only removes one plan and can rotate while paused', async () => {
   const { env, call, data, rows } = setup();
+  env.PILOT_DEVICE_LIMIT = '2';
   const id = { token: data.token };
   await call('subscribe', { ...data, days: 'ongoing', ongoing: true });
   const other = {
@@ -519,3 +548,54 @@ test('read-only D1 preflight distinguishes missing and compatible schemas withou
   assert.equal(db.prepare(check).get().compatible, 1);
   db.close();
 });
+
+test('preflight refuses unrelated structures, changed columns and misleading indexes', () => {
+  const check = readFileSync(new URL('./check.sql', import.meta.url), 'utf8');
+  const schema = readFileSync(new URL('./schema.sql', import.meta.url), 'utf8');
+  for (const mutation of [
+    'CREATE TABLE unrelated(id INT)',
+    'ALTER TABLE subscriptions ADD COLUMN foreign_value TEXT',
+    'CREATE TRIGGER unexpected AFTER INSERT ON subscriptions BEGIN SELECT 1; END',
+    'DROP INDEX push_limits_expiry; CREATE INDEX push_limits_expiry ON push_limits(attempts)',
+  ]) {
+    const db = new DatabaseSync(':memory:');
+    db.exec(schema + mutation);
+    db.exec('PRAGMA query_only = ON');
+    assert.equal(db.prepare(check).get().compatible, 0);
+    db.close();
+  }
+});
+
+import {
+  mkdtempSync,
+  chmodSync,
+  statSync,
+  unlinkSync,
+  rmdirSync,
+  existsSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+test(
+  'pilot key export requires private custody and never overwrites a prior file',
+  { skip: process.platform === 'win32' },
+  () => {
+    const dir = mkdtempSync(join(tmpdir(), 'bl-key-check-'));
+    const path = join(dir, 'fixture.json');
+    try {
+      chmodSync(dir, 0o755);
+      assert.throws(() => saveNewKeys(path));
+      assert.ok(!existsSync(path));
+      chmodSync(dir, 0o700);
+      saveNewKeys(path);
+      assert.equal(statSync(path).mode & 0o777, 0o600);
+      const original = readFileSync(path);
+      assert.throws(() => saveNewKeys(path));
+      assert.ok(original.equals(readFileSync(path)));
+    } finally {
+      if (existsSync(path)) unlinkSync(path);
+      rmdirSync(dir);
+    }
+  },
+);

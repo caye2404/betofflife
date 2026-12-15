@@ -38,7 +38,9 @@ Old cleanup code would delete them. Do not run it against the updated database.
 
 ## Limits and privacy
 
-The private pilot accepts up to 15 devices to bound subrequests per cron.
+PILOT_DEVICE_LIMIT defaults to one for new registrations. Leave it at one.
+The supported range is 1–15. Lowering it does not remove prior subscriptions.
+The cron still handles up to 15 devices. Verify exclusive use before deployment.
 Each write route permits ten attempts per IP per UTC minute. D1 stores only
 a keyed digest of the IP, route and window for throttling. Keep cron running
 to purge counters and expired subscriptions even when sending is paused.

@@ -12,6 +12,7 @@
   ],
   "vars": {
     "PUSH_ENABLED": "false",
+    "PILOT_DEVICE_LIMIT": "1",
     "APP_ORIGIN": "https://phone.example.invalid",
   },
   "triggers": { "crons": ["* * * * *"] },

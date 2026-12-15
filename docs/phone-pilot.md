@@ -20,7 +20,11 @@ No se cambió Cloudflare, no se registró un dispositivo ni se enviaron mensajes
    Solo revisa metadatos. Esperar compatible igual a 1. Un error o cero
    requiere revisión antes de activar. No aplicar schema.sql, borrar filas
    ni probar suscripciones sobre datos reales. El resultado no certifica
-   la titularidad de la base.
+   la titularidad de la base. Bloquea tablas, vistas o disparadores
+   desconocidos, columnas sobrantes e índices de vencimiento incorrectos.
+   Una base vacía requiere autorización separada para crear el esquema.
+   Verificá también en el panel qué aplicaciones tienen acceso y que no
+   haya otro emisor. La estructura por sí sola no demuestra exclusividad.
 3. En [Workers & Pages](https://dash.cloudflare.com/?to=/:account/workers-and-pages)
    revisá **Usage** y el plan de la cuenta. Si no hay margen gratuito o el
    servicio lo comparte otro proyecto, detenerse. Para comunicar el resultado
@@ -38,7 +42,7 @@ estén definidos. Usar una carpeta nueva.
 BL_PUSH_ORIGIN=https://betofflife-push.benitez-lencina.workers.dev node infra/build.mjs ../phone-review lab
 ```
 
-En el ensayo se generaron 58 archivos, versión `c173654115f6521384cd`,
+En el ensayo se generaron 58 archivos, versión `1a3fbe91c127fb356c42`,
 cuentas apagadas y CSP limitada al origen propio y ese Worker. El paquete
 público mantiene la URL nula. No subir la carpeta del laboratorio a GitHub
 Pages ni servir la raíz del repositorio.
@@ -50,7 +54,7 @@ entregas a dispositivos previos. No se rotaron claves.
 
 **Solo para un piloto nuevo autorizado sin claves anteriores**, en una máquina
 privada POSIX, usar un directorio local restringido fuera del checkout y de
-carpetas sincronizadas. El siguiente ejemplo requiere sustituir la ruta.
+carpetas sincronizadas, de tu propiedad y con permisos 0700. El siguiente ejemplo requiere sustituir la ruta.
 
 ```sh
 node push-worker/pilot-keys.mjs --new-private-file /ruta/privada/pilot-keys.json
@@ -68,7 +72,11 @@ sin compartir origen con otras apps. Configurar APP_ORIGIN exactamente, sin
 ruta. Conservar la versión anterior, los secretos y enlaces D1. Revisar que el
 único cron sea `* * * * *`, que no coexista otro programador y que no se
 ejecute limpieza incompatible con expires=-1. La configuración de ejemplo
-es inerte. Activar solo el piloto autorizado con código, nunca altas públicas.
+mantiene los envíos apagados. No desplegarla tal cual, dado que incluye
+un cron que hace mantenimiento incluso con envíos apagados. Conservar
+`PILOT_DEVICE_LIMIT="1"`. Una alta válida ocupa la única plaza incluso
+en pausa. La baja la libera. Cambiar el límite no cancela planes previos.
+Activar solo el piloto autorizado con código, nunca altas públicas.
 Verificar GET / y /config desde ese origen y comprobar que VAPID coincida.
 En una pausa técnica conservar la ruta de baja y RATE_SECRET. No revertir a
 un limpiador anterior ni eliminar registros para volver atrás.
