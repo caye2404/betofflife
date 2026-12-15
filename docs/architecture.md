@@ -9,8 +9,8 @@ muestra texto neutro en ES, EN o PT. Al tocarlo se abre Recordatorios en ese idi
 La entrega depende del navegador, sistema, red y permisos. El modo offline permite
 consultar la aplicación guardada, pero no confirmar una baja remota.
 
-El progreso, los ejercicios y el diario se guardan localmente, sin cifrado de la
-aplicación. Ayuda permite borrarlos con confirmación y señal entre pestañas.
+El progreso, los ejercicios y el diario se guardan localmente. Cada
+[diario](journal.md) admite cifrado voluntario de sus entradas. Ayuda permite borrarlos con confirmación y señal entre pestañas.
 Los borradores y herramientas de sesión conservan sus propias reglas. La Academia
 y las 90 actividades no controlan la duración de los avisos.
 

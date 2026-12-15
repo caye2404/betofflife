@@ -1,4 +1,46 @@
-# Estado técnico · 2026-12-14
+# Estado técnico · 2026-12-15
+
+## Auditoría de estabilización del PR #24 · 15 de diciembre
+
+- main en `8b3537838dadd8458498cc87164539ab2112d8b0` y rama inicial en
+  `2756b57ec7e592dc6521cb73fbfe3828d9adb99b`. Se restauraron ambos SHA
+  en un repositorio temporal desde un bundle local verificado con git fsck.
+  El HTML de entrada público coincidió byte a byte con el de main.
+- Pasaron los 303 controles estáticos, 23 pruebas de avisos, 21 de cuenta,
+  dos identidades locales, los 54 casos móviles y los 54 offline, migración,
+  diario, privacidad, la transición desde #23 con historial de ambos diarios
+  y los demás ensayos de la sección siguiente. Sin hallazgos de npm audit
+  en los tres paquetes en la consulta realizada.
+- Chromium validó el manifiesto y la instalabilidad, seis accesos táctiles
+  sin red y 55 combinaciones de página e idioma con axe-core 4.14.1.
+  Son 18 páginas en tres idiomas y la avanzada histórica en español.
+  La validación automática no cubre todos los estados, traducción humana,
+  lector de pantalla ni instalación física.
+- Wrangler 4.173.1 en dry-run y workerd con D1 local pasaron la verificación
+  de estructura y el envío cifrado a un receptor sintético en ES/EN/PT.
+  El Worker público informó avisos pendientes. No se verificó el esquema remoto.
+  [Pasos del piloto](docs/phone-pilot.md) y [Android](docs/android-release.md).
+
+Con Node 24 y los lockfiles instalados repetir las pruebas de los workflows.
+Para tests/release-browser.cjs instalar junto a Playwright 1.65.2 la dependencia
+de prueba axe-core 4.14.1. Es exclusiva del ensayo y no entra en la aplicación.
+
+## Ensayo de preparación sobre 2756b57
+
+En Linux con Node 24 y Chromium pasaron 303 controles estáticos, 21 pruebas de
+cuenta y 21 de notificaciones. PostgreSQL 17 verificó permisos tras ambas
+migraciones, dos cuentas de Auth y separación de operaciones en ambos sentidos.
+Se mantiene la espera de 61 segundos entre fases del laboratorio para respetar
+la cuota compartida de loopback. npm audit no informó vulnerabilidades conocidas
+en los tres paquetes. Paquete público de 58 archivos `edb090af2f46a32eb188`.
+
+Pasaron 54 combinaciones móviles y 54 offline, seis pruebas de privacidad,
+los tres idiomas de avisos y traslado, las 19 páginas del paquete CSP y la
+actualización desde #23. El nuevo `node tests/journal-browser.cjs` comprobó
+el diario internacional ES/EN/PT y el avanzado ES. Se probó el Worker en
+workerd con D1 local y entrega simulada. No se verificó hardware, lector de
+pantalla, OAuth de Google real, correo externo ni Supabase alojado.
+Ver [diario](docs/journal.md), [costos](docs/mail-lab.md) y [laboratorio](docs/private-lab.md).
 
 ## Identidad sobre la consolidación
 

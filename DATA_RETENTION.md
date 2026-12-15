@@ -3,6 +3,7 @@
 | Categoría | Plazo y control |
 |---|---|
 | Registros locales | Hasta que la persona los borre o el navegador los descarte. Sin caducidad por progreso. La señal de borrado entre pestañas no incluye contenido. |
+| Diario protegido | Se conserva cifrado localmente hasta el borrado del perfil o del registro. Bloquear no borra. Las copias anteriores quedan bajo control personal. No hay recuperación de frase por correo. |
 | Descargas y calendarios | Bajo control del dispositivo y proveedor seleccionado. La app no puede borrar copias externas. |
 | Sesión web | 30 minutos absolutos. Flujo PKCE de cinco minutos y un solo uso. Contadores en RAM por minuto y purga periódica. Las sesiones del proveedor tienen política propia. |
 | Consentimiento y actividades | Hasta revocación del permiso para la fila de consentimiento. Las marcas previas persisten hasta borrado remoto o eliminación de la cuenta. El borrado de progreso retira permiso y actividades en una transacción. Si falla se revierten ambos cambios. |

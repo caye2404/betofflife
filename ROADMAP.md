@@ -1,5 +1,33 @@
 # Prioridades de BetOffLife
 
+## Estabilización y auditoría previa a cualquier fusión
+
+Funciones nuevas en pausa. Los ocho PR de #15 a #22 ya son antecesores de
+#24 junto con #23. No volver a integrarlos. La rama de revisión conserva la
+ayuda sin JavaScript y el uso anónimo. El [ensayo del teléfono](docs/phone-pilot.md)
+necesita verificar en el panel el entorno exclusivo y obtener autorización.
+La [arquitectura Android](docs/android-release.md) queda preparada para evaluar
+tras la estabilización, sin APK ni AAB firmado. Para publicar faltan pruebas
+físicas, revisión independiente y autorización expresa. No habilitar identidad,
+piloto o distribución al fusionar código.
+
+## Pruebas reales · PR #24 desde 2756b57
+
+- **Implementado en la rama** · Protección opcional de ambos diarios con
+  [migración offline](docs/journal.md), revisión de permisos SQL, comprobación
+  privada de TLS, validación de Google PKCE y avisos con margen antes del
+  descanso. Los cambios no están publicados en la aplicación estable.
+- **Probado localmente** · Dos cuentas aisladas, lectura y borrado separados,
+  códigos de un uso, recuperación, pérdida de red, manipulación de copia,
+  espacio insuficiente, dos pestañas, tres idiomas y actualización desde #23.
+- **Pendiente de autorización** · Confirmar en el panel un proyecto Free
+  exclusivo a costo cero. La estimación de solo lectura no reserva capacidad.
+  Elegir [correo sin costo](docs/mail-lab.md) solo con dominio y controles
+  verificados. Sin proyecto alojado, DNS ni envíos de prueba externos.
+- **Pendiente de verificación humana** · Google y correo externos, revisión
+  independiente del cifrado y rollback, lector de pantalla y [Android físico](docs/android-and-support.md).
+  Mantener la web anónima y los servicios externos desactivados hasta entonces.
+
 **Identidad y privacidad del PR #24.** El [ensayo aislado](docs/auth-audit.md)
 incluye Auth local, correo capturado, dos usuarios, borrado transaccional,
 revocación y recuperación. Siguen pendientes la revisión independiente,

@@ -13,7 +13,7 @@ potencial, no incidentes observados.
 | Gravedad | Límite y riesgo | Decisión y evidencia pendiente |
 |---|---|---|
 | Alta | Otros sitios de la misma cuenta Pages comparten localStorage, CacheStorage y origen. Un script de ese origen podría leer diarios o capacidades push. | BetOffLife requiere origen dedicado antes de cuentas. El service worker solo consulta su caché y archivos permitidos. Eso no aísla scripts del mismo origen. |
-| Alta | El almacenamiento local carece de cifrado de aplicación. Un equipo compartido o una exportación expuesta revela notas. | No subir texto libre, diario, finanzas ni claves. Confirmar exportaciones y borrado. Revisar cifrado con gestión independiente de claves. |
+| Alta | Solo las entradas de un diario protegido se cifran de forma opcional. Un equipo compartido o una exportación expuesta revela notas. | No subir texto libre, diario, finanzas ni claves. Confirmar exportaciones y borrado. Revisar [bloqueo, integridad, copias y riesgo de scripts activos](docs/journal.md). |
 | Alta | Un JWT podría sobrevivir al cierre o quedar datos de otra cuenta en el dispositivo. | Validar identidad y sesión activa también en RLS. Nunca restaurar automáticamente ni mezclar perfiles. Revisar cambios de cuenta y dispositivos compartidos. |
 | Alta | Autenticación mal configurada podría exponer secretos por retornos, errores o telemetría. | Origen fijo, PKCE del proveedor, sin tokens en JS, registros sin consulta, cuerpos ni cookies. Revisar también CDN y proxy. |
 | Alta | Datos de salud inferidos de una cuenta o de su uso. | Consentimiento separado, evaluar impacto y transferencias antes de habilitar. |

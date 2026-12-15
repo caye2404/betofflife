@@ -1,5 +1,36 @@
 # Seguridad y privacidad
 
+## Bloqueos de publicación
+
+Para el piloto, exigir origen HTTPS explícito y exclusivo fuera de GitHub
+Pages, pareja VAPID coincidente, código de invitación distinto del secreto
+del limitador y D1 verificada. Una respuesta de salud no identifica el binding.
+La comprobación de formato del origen no acredita propiedad ni privacidad.
+Mantener la baja disponible aunque se desactive el envío. No modificar el
+Worker ni D1 en la revisión. Ver [prueba de un teléfono](docs/phone-pilot.md).
+El [punto de restauración](docs/consolidation.md) es de código. No recupera
+bases ni registros locales y requiere conservar el lector del diario cifrado.
+
+## Cifrado local y preparación del ensayo
+
+- [Diarios](docs/journal.md) con cifrado voluntario de entradas, frase
+  independiente de las cuentas y verificación antes de reemplazar. Las copias
+  históricas, otros datos y perfiles compartidos siguen siendo sensibles.
+  Nunca abrir un registro cifrado con lectores anteriores. Sin frase no hay
+  recuperación. Revisar la implementación de forma independiente.
+- El retorno de Google exige origen, ruta, proveedor, destino único y PKCE
+  S256. Navegador y gateway limitan los parámetros al conjunto esperado.
+  Los ensayos de reutilización cubren sesiones vencidas, revocadas o con
+  vinculación incorrecta. Una cookie válida robada sigue siendo una credencial.
+  No compartir el perfil. Si falla la salida, volver a intentarla al reconectar.
+- [Control SQL de solo lectura](supabase/checks/permissions.sql) después
+  de las migraciones y [verificación local](docs/private-lab.md) antes de
+  abrir el laboratorio. No asumir titularidad de claves por su prefijo,
+  confianza del certificado por su nombre ni disponibilidad por una cotización.
+- Los avisos nuevos requieren separación de 15 minutos entre horas distintas.
+  Se reduce el TTL antes del silencio y se reevalúa al enviar. El sistema
+  operativo aún puede demorar o mostrar una entrega ya aceptada.
+
 ## Identidad en revisión
 
 Consultar [auditoría y límites gratuitos](docs/auth-audit.md) y
@@ -87,7 +118,7 @@ todas las vías, la suscripción pausada podría quedar sin reclamar.
   sesión en memoria. Si se cerró o venció durante la consulta, se responde 401
   sin incluir datos. Se conserva la comprobación independiente de RLS.
 - Los ensayos SQL incluyen un usuario con el identificador de sesión del otro
-  y una sesión vencida. El diario y su copia sin cifrar siguen siendo locales.
+  y una sesión vencida. El diario queda local y la copia conserva su cifrado si está activado.
   El navegador debe protegerse como parte del entorno de confianza.
 - El cierre efectivo en varias instancias, las cuotas y los códigos de un solo
   uso del proveedor alojado siguen pendientes. Supabase permanece en pruebas

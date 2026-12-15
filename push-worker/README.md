@@ -1,5 +1,10 @@
 # Cloudflare Web Push pilot
 
+See the [private pilot checklist](../docs/phone-pilot.md) before using the
+historical rollout notes below. Use the private build only. Never edit the
+public push-config.js or weaken its disabled assertion. Verify the live
+binding and run check.sql read-only first. Use a dedicated HTTPS origin outside GitHub Pages. No deployment or secret rotation is authorized.
+
 Run from this directory with Node 24. Use `npm ci --ignore-scripts && npm test`.
 Check the bundle with `npx wrangler@4 deploy -c wrangler.example.jsonc --dry-run`.
 Deploy with Wrangler from the checkout because the bundle imports the shared
@@ -27,12 +32,9 @@ Old cleanup code would delete them. Do not run it against the updated database.
    the minute cron. Then enable the private pilot with the string true and
    redeploy. Verify /config with the configured Origin. The health response
    reports configuration only. It cannot verify provider delivery.
-5. Only after verifying the backend, configure the HTTPS Worker URL in
-   ../push-config.js and update the disabled-pilot assertion in the static
-   checks. On a consenting device, use Reminders, choose a time several
-   minutes ahead, grant permission and confirm the alert with the app closed.
-   Verify deletion and absence of later deliveries. On iOS use the installed
-   home-screen app. Keep activation private until these checks pass.
+5. For the authorized phone only, use the lab build with BL_PUSH_ORIGIN
+   and a dedicated private host. Leave public configuration disabled.
+   Check the end-to-end workflow and cleanup with the participant.
 
 ## Limits and privacy
 

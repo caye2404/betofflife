@@ -6,7 +6,7 @@ Free, open-source gambling recovery tools. Development preview v0.22, not a clin
 
 - International entrance and essential recovery tools: Spanish, English, Portuguese.
 - Academy: 12 translated exercises; advanced Spanish tools retained.
-- Local browser data; not encrypted by the app. No account, advertising or analytics added by the app.
+- Local browser data with [optional journal encryption](docs/journal.md). Other records remain unencrypted. No account, advertising or analytics added by the app.
 - Community, professional network, native blocking and clinical review are not yet available.
 - Offline routes have Chromium coverage. Physical device and installation checks remain pending.
 

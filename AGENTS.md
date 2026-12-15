@@ -82,3 +82,19 @@ en Docker local con Compose v2 y el lockfile instalado. Usar solo la red interna
 efímera, sin puertos publicados ni credenciales reales. Ver docs/auth-audit.md.
 No reemplazar la prueba independiente de baja por un código genérico de Auth.
 Mantener el diario fuera del servidor y las migraciones en orden.
+
+Para cambios de diario ejecutar también `node tests/journal-browser.cjs`.
+Mantener el formato histórico legible, proteger cada diario por separado y
+verificar la copia cifrada antes de reemplazar el valor. Nunca persistir
+frase o clave, copiar entradas descifradas al plan ni incluirlas en pruebas
+con proveedores externos. Evitar volver a lectores previos en perfiles migrados.
+Para el laboratorio privado usar `node infra/lab.mjs --check` sin habilitar
+el servidor. No configurar credenciales reales en CI. El ensayo SQL de
+permisos se ejecuta con las dos migraciones en el entorno efímero.
+
+En estabilización suspender funciones nuevas. Conservar las puntas de #15 a
+#22 y #23 sin duplicar merges. Probar tests/release-browser.cjs con Chromium
+y axe-core, y check.sql solo en D1 de laboratorio. El control de origen y
+las claves del piloto son obligatorios. Generar credenciales reales solo
+bajo custodia del titular y con autorización explícita. Nunca apuntar el
+paquete público al Worker de ensayo ni distribuir binarios sin aprobación.

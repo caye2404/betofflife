@@ -31,6 +31,24 @@
    La persona participante cancela su plan de prueba al terminar. No entregar
    un resultado positivo sin observación física.
 
+## Controles adicionales para la prueba con el teléfono
+
+- Con Chrome en Android, abrir el origen privado autorizado. En **Información
+  del sitio → Permisos → Notificaciones** comprobar que se pueda denegar y
+  volver a habilitar. En **Recordatorios** elegir un horario, activar **Sin fecha
+  final** con consentimiento y comprobar pausa y baja antes de cerrar el ensayo.
+- Probar dos horas separadas por cinco minutos. Debe pedirse una separación de
+  15 minutos antes de solicitar permiso. Repetir entre 23:55 y 00:03.
+  Los registros previos no se reescriben. La app de calendario es independiente.
+- Programar un aviso un minuto antes del silencio. Desconectar la red hasta
+  que comience el silencio. Registrar cualquier entrega tardía como incidencia.
+  El TTL máximo de cinco minutos se acorta cerca del descanso. Esto no controla
+  la presentación que ya aceptó Android. No esperar avisos de prueba en horas
+  reales de descanso. Usar una ventana diurna sintética.
+- En **Ajustes → Accesibilidad → TalkBack** revisar foco y anuncios del
+  bloqueo de diario, error de frase y salida a ayuda. Repetir con texto ampliado
+  y sin conexión. Anotar solo versión y resultado, sin contraseñas ni capturas.
+
 ## GitHub Sponsors · apagado
 
 La aplicación y todas sus herramientas siguen siendo gratuitas. No mostrar

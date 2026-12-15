@@ -7,11 +7,17 @@ GitHub o capturas.
 
 ## Antes de crear un proyecto
 
+La consulta de costo es orientativa. El cupo efectivo y la cuota disponible se
+confirman en el panel. No avances si aparece un precio, si falta cupo o si
+exige facturación. [Comparación de remitentes y pasos de correo](mail-lab.md).
+
 1. Si más adelante autorizás la prueba alojada, abrí el [panel de Supabase](https://supabase.com/dashboard)
    y comprobá que tenés un cupo gratuito. Si hay dos proyectos gratuitos activos
    que cuentan para tu límite, quedate en local. No pauses ni borres otro
    proyecto para liberar espacio. No agregues una tarjeta ni aceptes cargos.
-2. Solo con cupo, creá un proyecto vacío llamado `betofflife-test` para esta app.
+2. Solo con autorización y cupo, tocá **New project**, elegí la organización
+   autorizada y revisá el plan Free y el total de cero antes de **Create new project**.
+   Usá un proyecto vacío llamado `betofflife-test` para esta app.
    Elegí la región tras revisar dónde residirán los datos. Guardá la contraseña
    de la base en tu gestor. Anotá la referencia pública del proyecto, que
    llamaremos REF. Nunca uses otro proyecto de CayeLab.
@@ -39,7 +45,7 @@ GitHub o capturas.
    BetOffLife Test y tu contacto de soporte. En **Audience** seleccioná External,
    Testing y agregá solo las identidades de prueba. En **Data Access** limitá
    permisos a openid, userinfo.email y userinfo.profile.
-7. En **Clients → Create client → Web application**, usá como único URI de
+7. En [Clients](https://console.cloud.google.com/auth/clients) → **Create client → Web application**, usá como único URI de
    redirección autorizado el que muestra **Supabase → Authentication → Providers
    → Google**, de la forma `https://REF.supabase.co/auth/v1/callback`.
    Reemplazá REF por tu referencia. El flujo PKCE de servidor no usa el SDK

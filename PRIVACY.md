@@ -13,8 +13,12 @@ pueden observar metadatos de conexión.
 
 ## Opciones y límites
 
+- **Diarios.** En cada diario elegí **Proteger este diario** para cifrar sus
+  entradas. [Guía y riesgos](docs/journal.md). Nadie puede recuperar esas
+  entradas si perdés la frase. Las copias hechas antes siguen sin protección.
+
 - **Dispositivo.** Los registros personales, ejercicios, notas, preferencias y
-  progreso permanecen en el perfil local sin cifrado de aplicación. El archivo de
+  progreso permanecen en el perfil local. Salvo el diario protegido, quedan sin cifrar. El archivo de
   exportación general contiene texto privado. No incluye tokens, datos de otros
   proyectos, borradores de otras pestañas ni registros del proveedor. Borrar en
   Ayuda, con confirmación, afecta a los registros locales indicados. No equivale

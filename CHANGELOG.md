@@ -1,5 +1,20 @@
 # Historial
 
+## Estabilización previa al lanzamiento
+
+- Comprobación del par VAPID y origen aislado. Verificación D1 de solo lectura.
+- Prueba de instalación en Chromium, accesibilidad automatizada y navegación
+  táctil sin red desde ambas entradas. Actualización de caché con diarios previos.
+- Instrucciones del ensayo privado y preparación de TWA para revisión futura.
+
+## Preparación privada sobre 2756b57
+
+- Cifrado opcional de cada diario, transferencia de la copia protegida,
+  bloqueo de pestañas obsoletas y conservación de entradas más allá de 365.
+- Ajuste de descanso y frecuencia de avisos, textos discretos ES/EN/PT.
+- Verificación TLS sin conexión, control SQL, restricciones OAuth y
+  regresiones de interrupción, aislamiento y cierre de sesiones.
+
 ## Identidad y privacidad en revisión
 
 - Confirmación de baja independiente de la recuperación, ligada a la sesión.

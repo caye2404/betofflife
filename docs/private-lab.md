@@ -57,6 +57,14 @@ revocación efectiva en un proveedor alojado.
    BL_LAB_CERT y BL_LAB_KEY deben ser rutas absolutas externas al repositorio
    con acceso restringido al operador. Verificar la referencia de proyecto en
    el panel antes de iniciar. El formato de las claves no acredita su pertenencia.
+   Antes de iniciar, ejecutar `node infra/lab.mjs --check`. Comprueba
+   configuración, coincidencia de la clave TLS, nombre y vigencia del
+   certificado sin abrir puertos ni conectarse a servicios. No prueba
+   confianza del navegador, credenciales externas, región ni facturación.
+   En **SQL Editor → New query** del proyecto de prueba autorizado ejecutar
+   [la consulta de permisos](../supabase/checks/permissions.sql) con **Run**
+   después de las migraciones. Debe devolver una sola fila true. Ante error
+   detener el ensayo. No conceder permisos amplios para hacerlo pasar.
    Solo con el ensayo aprobado establecer BL_LAB_APPROVED en yes en ese proceso.
    Ejecutar `node infra/lab.mjs`. No montar proxies, túneles o servicios públicos.
 4. Abrir `https://betofflife-test.localhost:9443/privacy`. La compilación temporal

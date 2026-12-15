@@ -98,6 +98,28 @@ node tests/worker-runtime.cjs "$tools/bundle/worker.js"
    cambia, revisar solo la diferencia posterior a la punta registrada.
    No combinar otra vez las ocho PR. No usar el despliegue como prueba.
 
+## Restauración ensayada el 15 de diciembre
+
+- [Versión pública con #23](https://github.com/caye2404/betofflife/tree/8b3537838dadd8458498cc87164539ab2112d8b0)
+  y [revisión anterior](https://github.com/caye2404/betofflife/tree/2756b57ec7e592dc6521cb73fbfe3828d9adb99b).
+  Se verificó que los SHA de #15 a #22 son ancestros y no se repitieron merges.
+  #1 no forma parte de la cadena. Su reminder-data.js coincide con main,
+  que ya recibió la corrección de calendario en #2.
+- Se verificó un bundle local y se recuperaron ambas referencias en un
+  repositorio vacío. Para inspeccionar la versión original sin modificar el
+  checkout actual, desde un clon que contenga ambos SHA ejecutar
+
+```sh
+git worktree add --detach ../bl-public-review 8b3537838dadd8458498cc87164539ab2112d8b0
+git worktree add --detach ../bl-previous-review 2756b57ec7e592dc6521cb73fbfe3828d9adb99b
+```
+
+Solo usar perfiles desechables con estas versiones. Si hay diarios ya
+migrados, aplicar una corrección hacia adelante conservando el lector compatible.
+No apuntar una versión anterior a perfiles nuevos. No borrar cachés, datos
+ni suscripciones, no forzar cambios de rama y no confundir la recuperación del
+código con un respaldo de datos.
+
 ## Reversión
 
 Mientras siga en revisión, dejar main intacta. Ante una regresión corregir en
