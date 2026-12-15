@@ -100,6 +100,13 @@ try {
     .filter((n) => n.endsWith('.sql'))
     .sort())
     sql(readFileSync(new URL(name, migrations), 'utf8'));
+  stage = 'privilege check';
+  const check = readFileSync(
+    new URL('../checks/permissions.sql', migrations),
+    'utf8',
+  );
+  assert.equal(sql(check), 't');
+  console.log('RLS, roles, grants and invoker functions checked');
   stage = 'PostgREST startup';
   compose(['up', '-d', 'rest']);
   await wait(() =>
@@ -136,7 +143,12 @@ try {
     'node',
     'local/exercise.mjs',
   ]);
-  if (!report.endsWith('SUCCESS')) throw Error();
+  if (!report.endsWith('SUCCESS')) {
+    const result = report.split('\n').at(-1);
+    if (/^Failed during [a-z-]+ [0-9]{3} received [0-9]{3}$/.test(result))
+      console.error(result);
+    throw Error();
+  }
   console.log(report);
   stage = 'database after account deletion';
   assert.equal(sql('select count(*) from auth.users;'), '1');

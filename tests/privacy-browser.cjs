@@ -17,6 +17,8 @@ async function check(browser, lang, connected) {
   page.on('dialog', (d) => d.accept());
   page.on('console', (e) => logs.push(e.text()));
   page.on('pageerror', (e) => logs.push(e.message));
+  let blocked = '',
+    oauth = '';
   let consent = false,
     logged = false;
   await page.route('**/*', async (route) => {
@@ -29,6 +31,9 @@ async function check(browser, lang, connected) {
       assert.equal(url.search, '');
       assert.equal(request.method(), 'POST');
       assert.ok(!JSON.stringify(body).includes(secret));
+      if (blocked === action) return route.abort('internetdisconnected');
+      if (action === 'google')
+        return route.fulfill({ json: { ok: true, url: oauth } });
       if (action === 'login') logged = true;
       if (action === 'logout') logged = false;
       if (action === 'consent') consent = body.enabled;
@@ -80,6 +85,23 @@ async function check(browser, lang, connected) {
     [journey, secret],
   );
   if (connected) {
+    const trusted =
+      'https://aaaaaaaaaaaaaaaaaaaa.supabase.co/auth/v1/authorize?provider=google&code_challenge=' +
+      'a'.repeat(43) +
+      '&code_challenge_method=s256&redirect_to=' +
+      encodeURIComponent('https://bl.test/api/account/callback');
+    for (const bad of [
+      trusted + '&redirect_to=https://example.invalid',
+      trusted + '#extra',
+      trusted.replace('s256', 'plain'),
+      trusted + '&scopes=extra',
+      trusted.replace('https://', 'https://user@'),
+    ]) {
+      oauth = bad;
+      await page.click('#google');
+      await page.waitForSelector('#google:enabled');
+      assert.equal(page.url(), 'https://bl.test/privacy.html?lang=' + lang);
+    }
     await page.fill('#email', 'test@example.org');
     await page.fill('#password', 'test-password');
     await page.click('#login');
@@ -103,6 +125,16 @@ async function check(browser, lang, connected) {
     await page.waitForSelector('#challenge:enabled');
     assert.equal(calls.find((x) => x.action === 'challenge').body.lang, lang);
     await page.fill('#proof', 'D-fixture');
+    blocked = 'logout';
+    await page.click('#logout');
+    await page.waitForSelector('#logout:enabled');
+    assert.ok(
+      (await page.textContent('#result')).includes(
+        { es: 'sesión', en: 'session', pt: 'sessão' }[lang],
+      ),
+    );
+    assert.equal(await page.inputValue('#proof'), '');
+    blocked = '';
     await page.click('#logout');
     assert.equal(await page.inputValue('#proof'), '');
     await page.waitForSelector('#login:enabled');

@@ -1,0 +1,13 @@
+# Local credentials, certificate material and CLI state
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.pfx
+*.jwk
+.dev.vars*
+**/.wrangler/
+**/.supabase/
+supabase/.temp/
+client_secret*.json

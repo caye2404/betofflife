@@ -210,6 +210,7 @@ export function gateway(origin, provider, sendDeletion) {
           target.username ||
           target.password ||
           target.hash ||
+          [...target.searchParams].length !== 4 ||
           [
             'redirect_to',
             'provider',

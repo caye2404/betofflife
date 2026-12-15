@@ -25,6 +25,8 @@ async function setup(t) {
         path = u.pathname,
         body = JSON.parse(init.body || '{}');
       state.calls.push(path);
+      if (state.offline === path && init.method === 'DELETE')
+        throw Error('offline');
       const bad = () =>
         Response.json({ message: 'private detail ' + email }, { status: 400 });
       const session = (verifiedUser = user) =>
@@ -457,4 +459,55 @@ test('invalid origins, stale OAuth flows and expired browser sessions cannot cre
     );
   assert.ok(!s.sent);
   assert.ok(!s.deleted);
+});
+
+test('an unrelated session binding cannot read or delete, and a revoked cookie cannot be reused', async (t) => {
+  const s = await setup(t);
+  const a = await s.call('login', { email, password });
+  const b = await s.call('login', { email, password });
+  const binding = (await s.call('status', {}, a.cookie)).data.binding;
+  for (const action of ['export', 'erase', 'challenge', 'delete', 'others']) {
+    assert.equal(
+      (await s.call(action, { binding, confirm: true }, b.cookie)).status,
+      403,
+    );
+  }
+  assert.ok(!s.sent && !s.deleted);
+  assert.equal((await s.call('logout', { binding }, a.cookie)).status, 200);
+  for (const action of ['status', 'export', 'challenge', 'erase', 'delete']) {
+    assert.equal(
+      (await s.call(action, { binding, confirm: true }, a.cookie)).status,
+      401,
+    );
+  }
+  assert.equal((await s.call('status', {}, b.cookie)).status, 200);
+});
+test('an interrupted deletion consumes the proof and closes all local sessions', async (t) => {
+  const s = await setup(t);
+  const { cookie } = await s.call('login', { email, password });
+  const other = await s.call('login', { email, password });
+  const { binding } = (await s.call('status', {}, cookie)).data;
+  assert.equal((await s.call('challenge', { binding }, cookie)).status, 200);
+  const proof = { binding, code: s.sent.value, confirm: true };
+  s.offline = '/auth/v1/admin/users/' + s.user.id;
+  assert.equal((await s.call('delete', proof, cookie)).status, 401);
+  s.offline = '';
+  assert.equal((await s.call('delete', proof, cookie)).status, 401);
+  assert.equal((await s.call('status', {}, other.cookie)).status, 401);
+  assert.ok(!s.deleted);
+});
+test('case changes and alternating recovery and signup share one mail allowance', async (t) => {
+  const s = await setup(t);
+  for (let i = 0; i < 9; i++) {
+    const result = await s.call(i % 2 ? 'signup' : 'forgot', {
+      email: i % 2 ? email : email.toUpperCase(),
+      password,
+    });
+    assert.deepEqual(result.data, { ok: true });
+  }
+  assert.equal(
+    s.calls.filter((p) => p === '/auth/v1/recover' || p === '/auth/v1/signup')
+      .length,
+    3,
+  );
 });

@@ -117,7 +117,20 @@ try {
     await call('consent', { enabled: true }, session);
     await call('sync', { steps, confirm: true }, session);
   }
-  await call('export', {}, { ...b, binding: a.binding }, 403);
+  for (const action of ['export', 'erase', 'challenge', 'delete', 'sync']) {
+    await call(
+      action,
+      { confirm: true, steps: [90] },
+      { ...b, binding: a.binding },
+      403,
+    );
+    await call(
+      action,
+      { confirm: true, steps: [90] },
+      { ...a, binding: b.binding },
+      403,
+    );
+  }
   assert.deepEqual((await call('export', {}, a)).steps.sort(), [1, 2]);
   assert.deepEqual((await call('export', {}, b)).steps, [3]);
   await call('erase', { confirm: true }, b);
@@ -129,6 +142,9 @@ try {
   const replacement = await bind(
     await call('login', { email: second, password }),
   );
+  // Both synthetic people use one loopback IP. Respect the real 20/minute
+  // authentication budget rather than weakening it for this longer exercise.
+  await delay(61000);
   await call('forgot', { email });
   const code = await otp(email);
   const next = randomBytes(20).toString('hex');

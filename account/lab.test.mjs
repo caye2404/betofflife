@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { generateKeyPairSync } from 'node:crypto';
 import { request } from 'node:https';
-import { lab, origin } from '../infra/lab.mjs';
+import { lab, origin, checkTLS, labConfig } from '../infra/lab.mjs';
 import { provider } from './provider.mjs';
 
 test('loopback HTTPS lab binds the exact host, web package and SDK callback without contacting a provider', async (t) => {
@@ -39,6 +39,22 @@ test('loopback HTTPS lab binds the exact host, web package and SDK callback with
     ],
     { input: key },
   );
+  checkTLS({ cert, key });
+  assert.throws(() => checkTLS({ cert, key }, Date.now() + 2 * 86400000));
+  assert.throws(() =>
+    checkTLS({
+      cert,
+      key: generateKeyPairSync('ec', {
+        namedCurve: 'prime256v1',
+        privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
+      }).privateKey,
+    }),
+  );
+  assert.throws(
+    () => labConfig({ BL_ORIGIN: 'https://example.org' }),
+    /origin/,
+  );
+  assert.throws(() => labConfig({ NODE_TLS_REJECT_UNAUTHORIZED: '0' }), /TLS/);
   const server = lab({ project, adapter, tls: { key, cert } });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   t.after(() => server.close());

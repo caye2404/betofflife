@@ -1,5 +1,6 @@
 import { configuredMail } from '../account/deletion-mail.mjs';
 // Private rehearsal only. The public Pages package never contains this server.
+import { X509Certificate, createPrivateKey } from 'node:crypto';
 import { createServer } from 'node:https';
 import { mkdtempSync, readFileSync, realpathSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -52,27 +53,63 @@ function readExternal(path) {
     throw Error('External certificate or key required');
   return readFileSync(path);
 }
-if (
-  process.argv[1] &&
-  resolve(process.argv[1]) === fileURLToPath(import.meta.url)
-) {
+// Validate offline without opening sockets or printing credentials.
+export function checkTLS({ cert, key }, now = Date.now()) {
+  const leaf = new X509Certificate(cert);
+  const name = new URL(origin).hostname;
+  if (
+    !Number.isFinite(now) ||
+    now < leaf.validFromDate.getTime() ||
+    now >= leaf.validToDate.getTime() ||
+    leaf.checkHost(name, { wildcards: false, subject: 'never' }) !== name ||
+    !leaf.checkPrivateKey(createPrivateKey(key))
+  )
+    throw Error('Invalid lab certificate');
+}
+export function labConfig(env) {
   const {
     BL_PROJECT: project,
     BL_PUBLISHABLE: publishable,
     BL_SECRET: secret,
     BL_LAB_CERT,
     BL_LAB_KEY,
-    BL_LAB_APPROVED,
-  } = process.env;
-  if (BL_LAB_APPROVED !== 'yes') throw Error('Private lab disabled');
+  } = env;
+  if (
+    env.NODE_TLS_REJECT_UNAUTHORIZED === '0' ||
+    (env.BL_ORIGIN && env.BL_ORIGIN !== origin)
+  )
+    throw Error('Invalid lab origin or TLS mode');
   const tls = {
     cert: readExternal(BL_LAB_CERT),
     key: readExternal(BL_LAB_KEY),
   };
-  lab({
+  checkTLS(tls);
+  return {
     project,
-    sendDeletion: configuredMail(process.env),
-    adapter: provider({ project, publishable, secret }),
     tls,
-  }).listen(9443, '127.0.0.1');
+    sendDeletion: configuredMail(env),
+    adapter: provider({ project, publishable, secret }),
+  };
+}
+if (
+  process.argv[1] &&
+  resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+) {
+  try {
+    if (process.argv.length === 3 && process.argv[2] === '--check') {
+      labConfig(process.env);
+      console.log(
+        'Local configuration checked. No external services contacted.',
+      );
+    } else {
+      if (process.argv.length !== 2 || process.env.BL_LAB_APPROVED !== 'yes')
+        throw Error();
+      lab(labConfig(process.env)).listen(9443, '127.0.0.1');
+    }
+  } catch {
+    console.error(
+      'Private lab unavailable. Check approval, local TLS, project and SMTP settings in docs/private-lab.md.',
+    );
+    process.exitCode = 1;
+  }
 }

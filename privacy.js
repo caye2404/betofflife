@@ -54,6 +54,8 @@
       sessionInfo:
         'La sesión web dura 30 minutos. Al salir, tus registros locales siguen en el dispositivo.',
       logout: 'Salir de este navegador',
+      logoutUnknown:
+        'No se confirmó el cierre. La sesión podría seguir activa. Reconectate y volvé a salir antes de compartir este dispositivo.',
       others: 'Cerrar las demás sesiones',
       eraseMenu: 'Borrar datos remotos o cuenta',
       eraseInfo:
@@ -127,6 +129,8 @@
       sessionInfo:
         'Web sessions last 30 minutes. Signing out leaves local records on this device.',
       logout: 'Sign out here',
+      logoutUnknown:
+        'Sign-out was not confirmed. Your session may still be active. Reconnect and sign out again before sharing this device.',
       others: 'End other sessions',
       eraseMenu: 'Delete remote data or account',
       eraseInfo:
@@ -200,6 +204,8 @@
       sessionInfo:
         'A sessão web dura 30 minutos. Ao sair, os registros locais ficam no dispositivo.',
       logout: 'Sair deste navegador',
+      logoutUnknown:
+        'A saída não foi confirmada. A sessão pode continuar ativa. Reconecte e saia novamente antes de compartilhar o dispositivo.',
       others: 'Encerrar outras sessões',
       eraseMenu: 'Apagar dados remotos ou conta',
       eraseInfo:
@@ -377,7 +383,8 @@
     const shape = (fields) => (v) =>
       exact(v, Object.keys(fields)) &&
       Object.entries(fields).every(([k, check]) => check(v[k]));
-    const journal = check => v => list(check)(v) || window.BetOffLifeJournal.envelope(v);
+    const journal = (check) => (v) =>
+      list(check)(v) || window.BetOffLifeJournal.envelope(v);
     const legacy = {
       last: text,
       daily: text,
@@ -436,7 +443,9 @@
         checks: list(bool, 4),
         person: text,
         action: text,
-        journal: journal(shape({ text, date, mood: (v) => integer(v) && v < 6 })),
+        journal: journal(
+          shape({ text, date, mood: (v) => integer(v) && v < 6 }),
+        ),
       }),
       'betofflife-academy-v1': shape({
         lang,
@@ -552,6 +561,16 @@
         if (
           url.origin !== 'https://' + project + '.supabase.co' ||
           url.pathname !== '/auth/v1/authorize' ||
+          url.username ||
+          url.password ||
+          url.hash ||
+          [...url.searchParams].length !== 4 ||
+          url.searchParams.get('provider') !== 'google' ||
+          url.searchParams.get('code_challenge_method')?.toLowerCase() !==
+            's256' ||
+          !/^[A-Za-z0-9_-]{43}$/.test(
+            url.searchParams.get('code_challenge') || '',
+          ) ||
           url.searchParams.get('redirect_to') !==
             location.origin + '/api/account/callback'
         )
@@ -620,7 +639,7 @@
       }
       report(result);
     } catch {
-      report(t.fail);
+      report(action === 'logout' ? t.logoutUnknown : t.fail);
     } finally {
       for (const id of ['password', 'otp', 'newPass', 'proof'])
         $(id).value = '';
