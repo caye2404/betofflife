@@ -1,11 +1,53 @@
-# Arquitectura de Android tras estabilizar la PWA
+# Android de prueba · BetOffLife Preview
 
-Preparar una Trusted Web Activity (TWA) para reutilizar la aplicación,
-la caché, el idioma, los permisos del navegador y la ayuda anónima.
-Mantener un solo programador Web Push y evitar un segundo registro nativo.
-No instalar SDK publicitario, rastreadores, pagos ni un puente JavaScript
-con acceso al almacenamiento. No se generaron artefactos firmados ni se
-creó una cuenta de Play.
+En [android/](../android/) hay un proyecto Gradle independiente. Usa Android
+Browser Helper 2.6.2 para iniciar una Trusted Web Activity. Abre la versión
+estable de https://caye2404.github.io/betofflife/ y descarta datos externos
+del intent. No contiene el PR ni la web dentro del APK. Sin asociación del
+dominio se espera una pestaña con la dirección visible. No vincular el dominio
+compartido. Para probar el piloto privado usar la PWA en su propio origen.
+
+El paquete provisional es com.cayelab.betofflife.preview, minSdk 23 y
+targetSdk 36. El icono adapta el símbolo actual de la web. Pantalla de inicio
+mediante el tema del sistema y recurso específico de Android 12 en adelante.
+Sin puente JavaScript, WebView propio, analítica, pagos ni SDK de mensajería.
+Se desactiva el respaldo del contenedor. Esto no afecta el perfil del navegador.
+AndroidX declara un permiso interno de firma. Las notificaciones voluntarias,
+su permiso y la caché pertenecen al navegador del origen. Un perfil diferente
+puede aparecer vacío. No migrar ni borrar registros automáticamente.
+
+## Generar y comprobar en Linux
+
+Usar un entorno aislado con licencias ya aceptadas por su titular. Instalar
+[JDK 21](https://openjdk.org/projects/jdk/21/), [Gradle 8.13](https://gradle.org/releases/),
+[Android SDK](https://developer.android.com/studio) con Platform 36 y
+Build Tools 35.0.0. Definir ANDROID_HOME como ruta del SDK y BUNDLETOOL como
+ruta absoluta al [jar de bundletool 1.18.2](https://github.com/google/bundletool/releases/tag/1.18.2).
+Ejecutar desde la raíz del checkout de la rama de integración con una carpeta
+de usuario de Android privada y exclusiva de pruebas fuera de Git.
+
+```sh
+cd android
+gradle --no-daemon --max-workers=2 assembleDebug bundleDebug
+sh verify.sh
+```
+
+La primera compilación descarga las dependencias oficiales y crea una firma
+de depuración. La segunda se probó también con `--offline`. Conservar la
+clave de ensayo fuera del repo para actualizaciones del mismo paquete.
+La verificación exige firma válida, paquete, lanzador, API 36, inventario
+de permisos y validación del AAB. Los hashes cambian al volver a firmar.
+Nunca distribuir el archivo debug ni usar esa firma en Play.
+
+Para una prueba física autorizada, conectar un teléfono de pruebas por USB,
+confirmar el equipo de desarrollo en la pantalla y usar Platform Tools.
+Verificar que `adb devices` muestre solo ese dispositivo. Desde android/
+ejecutar `adb install -r build/outputs/apk/debug/BetOffLife-debug.apk`.
+Ante una firma distinta, detenerse sin desinstalar. Abrir **BetOffLife Preview**,
+probar cierre, retorno, TalkBack, los tres idiomas y reapertura sin conexión
+tras la primera carga. Deshabilitar la depuración al terminar. El archivo
+`build/outputs/bundle/debug/BetOffLife-debug.aab` sirve para validación,
+no se instala directamente. No se probó el lanzamiento físico.
 
 ## Prerrequisitos verificables
 
@@ -24,21 +66,14 @@ creó una cuenta de Play.
   el traslado. Verificar el origen de inicio, scope, rutas limpias y
   controles de navegación externa. Usar pestaña visible en dominios ajenos.
 
-## Cadena de compilación prevista
+## Antes de una distribución autorizada
 
-1. Seguir la [guía TWA de Chrome](https://developer.chrome.com/docs/android/trusted-web-activity/quick-start).
-   En una carpeta separada del sitio, fijar una versión revisada de
-   [Bubblewrap](https://github.com/GoogleChromeLabs/bubblewrap), JDK, Android SDK
-   y Gradle. Instalar herramientas solo sin costo y con licencias aceptadas
-   por su responsable. Al 15 de diciembre de 2026, [Google Play](https://support.google.com/googleplay/android-developer/answer/11926878?hl=en)
-   exige para nuevas apps y actualizaciones de teléfonos Android 16, API 36
-   o superior. Revalidar antes de compilar.
-2. Una vez disponible el origen autorizado, ejecutar
-   `bubblewrap init --manifest="https://HOST/manifest.webmanifest"` sustituyendo
-   HOST. Revisar twa-manifest.json y el proyecto generado. Mantener el inicio en
-   la raíz controlada, solo permisos necesarios y versionCode creciente.
-   Usar claves de prueba externas al checkout. Nunca firmar ensayos con la
-   clave de publicación.
+1. Revisar la [guía TWA de Chrome](https://developer.chrome.com/docs/android/trusted-web-activity/quick-start)
+   y la [política vigente de API objetivo](https://support.google.com/googleplay/android-developer/answer/11926878?hl=en).
+   Revalidar dependencias y permisos del manifiesto fusionado. No generar
+   otro proyecto sobre este.
+2. Con origen propio autorizado, revisar DEFAULT_URL, rutas y control de dominio.
+   Separar versión, paquete y certificados de distribución de los de prueba.
 3. Preparar [Digital Asset Links](https://developers.google.com/digital-asset-links/v1/getting-started)
    en `/.well-known/assetlinks.json` del origen correspondiente, HTTP 200 JSON
    sin redirección. Asociar solo la relación delegate_permission/common.handle_all_urls,
@@ -46,10 +81,8 @@ creó una cuenta de Play.
    certificado que firma la app instalada. En Play App Signing se usa la
    huella del certificado de firma de Play, distinta de la clave de subida.
    No incluir certificados de desarrollo en producción.
-4. Usar `bubblewrap build` en el proyecto Android aislado. Validar APK con
-   `apksigner verify --verbose --print-certs` y AAB con
-   `bundletool validate --bundle=app-release-bundle.aab`. Probar el APK
-   con `bubblewrap install` solo en el equipo autorizado. Verificar asociación,
+4. Preparar build de distribución con firma separada y versionCode creciente.
+   Validar con apksigner y bundletool. Verificar asociación,
    comportamiento sin navegador compatible, retorno de Google, permisos y que
    no se pierde progreso al actualizar sin desinstalar. No duplicar actividad
    o notificaciones. Un fallo de asociación puede mostrar barra de navegador.
