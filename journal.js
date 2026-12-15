@@ -461,5 +461,27 @@
       },
     };
   }
-  window.BetOffLifeJournal = Object.freeze({ mount, envelope });
+  // Separate authenticated context. A journal envelope cannot be replayed
+  // as an export or vice versa, even if the same passphrase is used.
+  const backup = 'bl-backup-1';
+  async function sealBackup(data, pass) {
+    const salt = random(16);
+    const payload = await seal(backup, await derive(pass, salt), salt, data);
+    return { format: backup, payload };
+  }
+  async function openBackup(data, pass) {
+    if (
+      data?.format !== backup ||
+      Object.keys(data).length !== 2 ||
+      !envelope(data.payload)
+    )
+      throw Error();
+    return decrypt(backup, await derive(pass, data.payload.salt), data.payload);
+  }
+  window.BetOffLifeJournal = Object.freeze({
+    mount,
+    envelope,
+    sealBackup,
+    openBackup,
+  });
 })();

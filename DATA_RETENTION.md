@@ -3,6 +3,7 @@
 | Categoría | Plazo y control |
 |---|---|
 | Registros locales | Hasta que la persona los borre o el navegador los descarte. Sin caducidad por progreso. La señal de borrado entre pestañas no incluye contenido. |
+| Copia cifrada voluntaria | Archivo fuera del navegador, hasta que su titular lo elimine. Borrar la cuenta o los datos locales no borra descargas. No existe clave de rescate del servicio. |
 | Diario protegido | Se conserva cifrado localmente hasta el borrado del perfil o del registro. Bloquear no borra. Las copias anteriores quedan bajo control personal. No hay recuperación de frase por correo. |
 | Descargas y calendarios | Bajo control del dispositivo y proveedor seleccionado. La app no puede borrar copias externas. |
 | Sesión web | 30 minutos absolutos. Flujo PKCE de cinco minutos y un solo uso. Contadores en RAM por minuto y purga periódica. Las sesiones del proveedor tienen política propia. |

@@ -18,16 +18,17 @@ pueden observar metadatos de conexión.
   entradas si perdés la frase. Las copias hechas antes siguen sin protección.
 
 - **Dispositivo.** Los registros personales, ejercicios, notas, preferencias y
-  progreso permanecen en el perfil local. Salvo el diario protegido, quedan sin cifrar. El archivo de
-  exportación general contiene texto privado. No incluye tokens, datos de otros
+  progreso permanecen en el perfil local. Salvo el diario protegido, quedan sin cifrar. La copia local cifrada protege
+  los datos del archivo con una frase adicional. La exportación sin cifrar
+  el archivo puede contener texto privado. No incluye tokens, datos de otros
   proyectos, borradores de otras pestañas ni registros del proveedor. Borrar en
   Ayuda, con confirmación, afecta a los registros locales indicados. No equivale
   a cerrar sesiones o cancelar notificaciones.
 - **Traslado.** Descargar solo actividades y elegir ese archivo en otro dispositivo
   permite pasar del sitio Pages al origen dedicado sin compartir localStorage.
   Solo se agregan números de actividad de 1 a 90. Esta opción omite el diario.
-  La alternativa de restaurar la copia completa incluye datos privados sin cifrar
-  y pide confirmación local. Solo rellena registros ausentes. Si hay conflictos,
+  La restauración completa pide confirmación y puede dejar notas sin cifrar
+  en el perfil aunque el archivo estuviera protegido. Solo rellena registros ausentes. Si hay conflictos,
   conservar ambos perfiles. Revisar el [procedimiento](docs/origin-rollout.md)
   y guardar las descargas fuera de carpetas sincronizadas.
   Evitar edición simultánea durante la importación. El borrado local previo

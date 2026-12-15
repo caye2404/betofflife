@@ -67,6 +67,7 @@ const assert = require('node:assert/strict');
           lang,
           name,
         );
+        if (name === 'privacy.html') await page.click('#secureBackup summary');
         // Playwright injects the local audit through the execution context.
         // No script or exception is added to the application CSP.
         await page.evaluate(require('node:fs').readFileSync(axe, 'utf8'));

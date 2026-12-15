@@ -70,6 +70,65 @@ async function migrate(browser, source, target, lang) {
   ]);
   const file = readFileSync(await download.path());
   assert.deepEqual(JSON.parse(file), { local: sample });
+  const pass = 'synthetic backup phrase 27';
+  for (const page of [old, next]) {
+    await page.click('#secureBackup summary');
+    assert.ok((await page.textContent('#protectExport')).trim());
+    assert.ok(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+  }
+  await old.fill('#backupPass', pass);
+  await old.fill('#backupRepeat', pass);
+  old.once('dialog', (d) => d.accept());
+  const [encrypted] = await Promise.all([
+    old.waitForEvent('download'),
+    old.click('#protectExport'),
+  ]);
+  const locked = readFileSync(await encrypted.path());
+  assert.equal(await old.inputValue('#backupPass'), '');
+  assert.equal(await old.inputValue('#backupRepeat'), '');
+  assert.doesNotMatch(
+    locked.toString(),
+    /private-synthetic|excluded|synthetic backup|journey/,
+  );
+  const modified = JSON.parse(locked);
+  assert.equal(modified.format, 'bl-backup-1');
+  const ciphertext = modified.payload.box;
+  modified.payload.box =
+    (ciphertext[0] === 'A' ? 'B' : 'A') + ciphertext.slice(1);
+  async function reopen(buffer, phrase, answer) {
+    let asked = false;
+    const dialog = (d) => {
+      asked = true;
+      return answer ? d.accept() : d.dismiss();
+    };
+    next.on('dialog', dialog);
+    await next.fill('#backupPass', phrase);
+    await next.setInputFiles('#protectFile', {
+      name: 'locked.json',
+      mimeType: 'application/json',
+      buffer,
+    });
+    await next.click('#protectRestore');
+    await next.waitForFunction(
+      () => !document.querySelector('#protectRestore').disabled,
+    );
+    next.off('dialog', dialog);
+    assert.equal(await next.inputValue('#backupPass'), '');
+    return asked;
+  }
+  assert.equal(await reopen(locked, pass + 'wrong', true), false);
+  assert.equal(
+    await reopen(Buffer.from(JSON.stringify(modified)), pass, true),
+    false,
+  );
+  assert.equal(await reopen(file, pass, true), false);
+  assert.equal(await reopen(locked, pass, false), true);
+  assert.deepEqual(await snapshot(next), {});
+  assert.deepEqual(requests, []);
   const restore = async (p, buffer = file, answer = true) => {
     let asked = false;
     const confirm = (d) => {
@@ -110,6 +169,8 @@ async function migrate(browser, source, target, lang) {
   requests.length = 0;
   const key = 'betofflife-journey-v1';
   await other.evaluate((k) => localStorage.setItem(k, 'existing'), key);
+  assert.ok(await reopen(locked, pass, true));
+  assert.deepEqual(await snapshot(next), { [key]: 'existing' });
   await restore(other);
   assert.deepEqual(await snapshot(next), { [key]: 'existing' });
   // Simulate a matching record on the target. Keep a different UI language.
@@ -131,17 +192,17 @@ async function migrate(browser, source, target, lang) {
       return save.apply(this, args);
     };
   });
-  assert.ok(await restore(next));
+  assert.ok(await reopen(locked, pass, true));
   assert.equal(Object.keys(await snapshot(next)).length, 3);
   assert.match(await next.textContent('#result'), /incomplet/i);
   const expected = { ...sample, 'betofflife-ui-lang': 'en' };
   for (let i = 0; i < 2; i++) {
-    assert.ok(await restore(next));
+    assert.ok(i ? await restore(next) : await reopen(locked, pass, true));
     assert.deepEqual(await snapshot(next), expected);
   }
   assert.deepEqual(await snapshot(old), original);
   assert.deepEqual(requests, []);
-  assert.doesNotMatch(logs.join(' '), /private-synthetic/);
+  assert.doesNotMatch(logs.join(' '), /private-synthetic|synthetic backup/);
   await ctx.close();
   console.log(
     'Manual transfer, isolation, conflicts, quota retry and offline:',

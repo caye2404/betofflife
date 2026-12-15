@@ -8,7 +8,17 @@
       device: 'En este navegador',
       stored:
         'Podés cifrar cada diario desde su sección. Las notas, los ejercicios, el idioma y el progreso siguen sin cifrar. Usá un perfil privado.',
-      download: 'Exportar registros locales',
+      secure: 'Copia local cifrada',
+      protectHint:
+        'Guardá una frase única de 12 a 512 caracteres por separado. Sin ella nadie podrá abrir la copia. Si tu diario ya tiene una frase, también vas a necesitarla. Las demás notas se cifran en el archivo y siguen sin cifrar en el dispositivo.',
+      protectPhrase: 'Frase de la copia',
+      protectRepeat: 'Repetila solo para crear una copia',
+      protectExport: 'Descargar copia cifrada',
+      protectFile: 'Elegí tu copia cifrada para restaurarla',
+      protectRestore: 'Restaurar copia cifrada',
+      protectFail:
+        'Revisá la frase, el archivo y el espacio disponible. Conservá el original.',
+      download: 'Exportar sin cifrar el archivo',
       stepsFile: 'Descargar solo actividades completadas',
       transfer:
         'Para cambiar de dispositivo, usá el archivo de actividades. Al importar solo se agregan marcas. Guardá las descargas en un lugar privado.',
@@ -83,7 +93,17 @@
       device: 'In this browser',
       stored:
         'You can encrypt each journal in its own section. Notes, exercises, language and progress remain unencrypted. Use a private profile.',
-      download: 'Export local records',
+      secure: 'Encrypted local backup',
+      protectHint:
+        'Keep a unique phrase of 12 to 512 characters separately. Without it nobody can open the backup. If your journal already has a phrase, you still need it too. Other notes are encrypted in the file and remain unencrypted on this device.',
+      protectPhrase: 'Backup phrase',
+      protectRepeat: 'Repeat only to create a backup',
+      protectExport: 'Download encrypted backup',
+      protectFile: 'Choose your encrypted backup to restore',
+      protectRestore: 'Restore encrypted backup',
+      protectFail:
+        'Check the phrase, file and available space. Keep the original.',
+      download: 'Export without file encryption',
       stepsFile: 'Download completed steps only',
       transfer:
         'To switch devices, use the steps file. Import only adds completions. Keep downloads private.',
@@ -158,7 +178,17 @@
       device: 'Neste navegador',
       stored:
         'Você pode criptografar cada diário na própria seção. Notas, exercícios, idioma e progresso continuam sem criptografia. Use um perfil privado.',
-      download: 'Exportar registros locais',
+      secure: 'Cópia local criptografada',
+      protectHint:
+        'Guarde uma frase única de 12 a 512 caracteres em separado. Sem ela ninguém poderá abrir a cópia. Se seu diário já tem uma frase, você também precisará dela. As demais notas ficam criptografadas no arquivo e sem criptografia no dispositivo.',
+      protectPhrase: 'Frase da cópia',
+      protectRepeat: 'Repita apenas para criar uma cópia',
+      protectExport: 'Baixar cópia criptografada',
+      protectFile: 'Escolha sua cópia criptografada para restaurar',
+      protectRestore: 'Restaurar cópia criptografada',
+      protectFail:
+        'Confira a frase, o arquivo e o espaço disponível. Guarde o original.',
+      download: 'Exportar sem criptografar o arquivo',
       stepsFile: 'Baixar apenas atividades concluídas',
       transfer:
         'Para trocar de dispositivo, use o arquivo de atividades. A importação só adiciona conclusões. Guarde os arquivos em local privado.',
@@ -288,13 +318,13 @@
   function confirmAction(description) {
     return confirm(description + '\n\n' + t.check);
   }
-  function save(data) {
+  function save(data, filename = 'personal.json') {
     const url = URL.createObjectURL(
       new Blob([JSON.stringify(data)], { type: 'application/json' }),
     );
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'personal.json';
+    a.download = filename;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 5000);
   }
@@ -328,14 +358,15 @@
     if (steps.length) localStorage.setItem(journey, JSON.stringify(data));
     return true;
   }
+  function localCopy() {
+    return {
+      local: Object.fromEntries(keys.map((k) => [k, localStorage.getItem(k)])),
+    };
+  }
   $('localExport').onclick = () => {
     try {
       if (!confirmAction(t.private)) return;
-      save({
-        local: Object.fromEntries(
-          keys.map((k) => [k, localStorage.getItem(k)]),
-        ),
-      });
+      save(localCopy());
     } catch {
       report(t.fail);
     }
@@ -478,16 +509,77 @@
     if (!entries.length) throw Error();
     return entries;
   }
+  const maxBackup = 12 * 1024 * 1024;
+  let generation = 0;
+  function clearBackup() {
+    generation++;
+    for (const id of ['backupPass', 'backupRepeat', 'protectFile'])
+      $(id).value = '';
+  }
+  window.addEventListener('pagehide', clearBackup);
+  $('secureBackup').addEventListener('toggle', () => {
+    if (!$('secureBackup').open) clearBackup();
+  });
+  async function protectedCopy(exporting) {
+    const pass = $('backupPass').value;
+    const repeat = $('backupRepeat').value;
+    const file = $('protectFile').files[0];
+    clearBackup();
+    const current = generation;
+    $('protectExport').disabled = $('protectRestore').disabled = true;
+    $('result').textContent = '';
+    try {
+      if (pass.trim().length < 12 || pass.length > 512) throw Error();
+      if (exporting) {
+        if (pass !== repeat) throw Error();
+        if (!confirmAction(t.protectHint)) return;
+        const data = localCopy();
+        validateBackup(data);
+        const sealed = await window.BetOffLifeJournal.sealBackup(data, pass);
+        if (new Blob([JSON.stringify(sealed)]).size > maxBackup * 2)
+          throw Error();
+        if (
+          generation === current &&
+          JSON.stringify(localCopy()) === JSON.stringify(data)
+        )
+          save(sealed, 'personal-locked.json');
+        else throw Error();
+      } else {
+        if (!file || file.size > maxBackup * 2) throw Error();
+        const data = await window.BetOffLifeJournal.openBackup(
+          JSON.parse(await file.text()),
+          pass,
+        );
+        if (current === generation) await restoreCopy(data, current);
+      }
+    } catch {
+      if (current === generation) report(t.protectFail);
+    } finally {
+      $('protectExport').disabled = $('protectRestore').disabled = false;
+    }
+  }
+  $('protectExport').onclick = () => protectedCopy(true);
+  $('protectRestore').onclick = () => protectedCopy(false);
   $('restoreLocal').onchange = async (event) => {
     const input = event.target;
-    let written = 0;
     try {
       const file = input.files[0];
       if (!file) return;
-      if (file.size > 12 * 1024 * 1024) throw Error();
-      const entries = validateBackup(JSON.parse(await file.text()));
+      if (file.size > maxBackup) throw Error();
+      await restoreCopy(JSON.parse(await file.text()));
+    } catch {
+      report(t.fail);
+    } finally {
+      input.value = '';
+    }
+  };
+  async function restoreCopy(data, current) {
+    let written = 0;
+    try {
+      const entries = validateBackup(data);
       if (!confirmAction(t.warning)) return;
       const restore = () => {
+        if (current !== undefined && generation !== current) return;
         window.BetOffLifePrivacy.guard();
         const pending = [];
         for (const [k, raw] of entries) {
@@ -509,10 +601,8 @@
       else restore();
     } catch {
       report(written ? t.partial : t.fail);
-    } finally {
-      input.value = '';
     }
-  };
+  }
   $('lang').onchange = () => {
     $('result').textContent = '';
     draw($('lang').value);

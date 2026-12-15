@@ -14,19 +14,32 @@ const files = new Set([
 // Optional replay of the exact public version that repaired the blank pages.
 const stable = '8b3537838dadd8458498cc87164539ab2112d8b0';
 let previous = null;
-if (process.argv.includes('--from-stable')) {
+const rollback = '71a16fb3f36de8854444d6615eb63708c09e5e90';
+function historical(revision) {
   const read = (name) =>
     require('node:child_process').execFileSync(
       'git',
-      ['show', stable + ':' + name],
+      ['show', revision + ':' + name],
       { cwd: root },
     );
   const script = read('sw.js');
-  previous = new Map([['sw.js', script]]);
+  const version = new Map([['sw.js', script]]);
   for (const [, name] of script.toString().matchAll(/'\.\/([\w.-]+)'/g)) {
     assert.ok(files.has(name), 'Missing stable asset ' + name);
-    previous.set(name, read(name));
+    version.set(name, read(name));
   }
+  return version;
+}
+const replay = process.argv.includes('--from-stable');
+if (replay) previous = historical(stable);
+function selectRecovery(version) {
+  assert.ok(
+    version.get('journal.js')?.includes('bl-journal-1') &&
+      version.get('recovery.js')?.includes('BetOffLifeJournal') &&
+      version.get('advanced.html')?.includes('BetOffLifeJournal'),
+    'Incompatible journal reader',
+  );
+  previous = version;
 }
 const server = createServer((req, res) => {
   const url = new URL(req.url, 'http://localhost');
@@ -214,13 +227,69 @@ async function check(browser, base) {
   );
   await context.close();
 }
+// Use the actual older JS, without an intervening cache. Tests the disk
+// format across versions independently of the SW lifecycle check above.
+async function checkRollback(browser, base) {
+  const ctx = await browser.newContext({ serviceWorkers: 'block' });
+  const p = await ctx.newPage();
+  p.setDefaultTimeout(10000);
+  const key = 'betofflife-recovery-v1',
+    phrase = 'synthetic rollback test only';
+  const url = base + 'global.html?lang=es#journal';
+  const read = () =>
+    p.evaluate((k) => JSON.parse(localStorage.getItem(k)).journal, key);
+  const unlock = async () => {
+    await p.fill('#journalPass', phrase);
+    await p.click('#journal-unlock');
+    await p.waitForSelector('#journalEditor');
+    assert.ok(
+      (await p.textContent('#journalEntries')).includes('synthetic-rollback'),
+    );
+  };
+  await p.goto(url);
+  await p.fill('#reflection', 'synthetic-rollback');
+  await p.click('#saveJournal');
+  await p.click('#journal-offer');
+  await p.fill('#journalPass', phrase);
+  await p.fill('#journalRepeat', phrase);
+  await p.click('#journal-enable');
+  await p.waitForSelector('#journal-unlock');
+  const sealed = await read();
+  assert.equal(sealed.format, 'bl-journal-1');
+  assert.throws(
+    () => selectRecovery(historical(stable)),
+    /Incompatible journal/,
+  );
+  selectRecovery(historical(rollback));
+  await p.reload();
+  await unlock();
+  await p.click('#appNav [data-route-view="plan"]');
+  await p.fill('#safePerson', 'updated');
+  await p.click('#savePlan');
+  assert.equal(
+    await p.evaluate((k) => JSON.parse(localStorage.getItem(k)).person, key),
+    'updated',
+  );
+  assert.deepEqual(await read(), sealed);
+  previous = null;
+  await p.goto(url);
+  await p.reload();
+  await unlock();
+  assert.deepEqual(await read(), sealed);
+  await ctx.close();
+  console.log(
+    'Encrypted journal recovered after plan edit on 71a16fb and forward upgrade',
+  );
+}
 (async () => {
   const browser = await chromium.launch({
     executablePath: process.env.CHROMIUM_PATH,
   });
   try {
     await new Promise((r) => server.listen(0, '127.0.0.1', r));
-    await check(browser, 'http://127.0.0.1:' + server.address().port + prefix);
+    const base = 'http://127.0.0.1:' + server.address().port + prefix;
+    await check(browser, base);
+    if (replay) await checkRollback(browser, base);
     console.log(
       'ES/EN/PT offline mobile help, after, privacy and reminders at /betofflife/ without Object.hasOwn or replaceChildren passed',
     );

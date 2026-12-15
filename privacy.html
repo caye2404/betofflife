@@ -28,6 +28,40 @@
       <section>
         <h2 data-msg="device"></h2>
         <p data-msg="stored"></p>
+        <details id="secureBackup">
+          <summary data-msg="secure"></summary>
+          <p id="protectHint" data-msg="protectHint"></p>
+          <label
+            ><span data-msg="protectPhrase"></span>
+            <input
+              type="password"
+              id="backupPass"
+              autocomplete="off"
+              maxlength="512"
+              aria-describedby="protectHint"
+            />
+          </label>
+          <label
+            ><span data-msg="protectRepeat"></span>
+            <input
+              type="password"
+              id="backupRepeat"
+              autocomplete="off"
+              maxlength="512"
+            />
+          </label>
+          <button id="protectExport" data-msg="protectExport"></button>
+          <label
+            ><span data-msg="protectFile"></span>
+            <input
+              type="file"
+              id="protectFile"
+              aria-describedby="warning"
+              accept=".json"
+            />
+          </label>
+          <button id="protectRestore" data-msg="protectRestore"></button>
+        </details>
         <button id="localExport" data-msg="download"></button>
         <button id="stepsExport" data-msg="stepsFile"></button>
         <p data-msg="transfer"></p>

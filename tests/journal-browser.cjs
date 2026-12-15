@@ -191,7 +191,32 @@ async function check(browser, base, lang, advanced = false) {
       () => !document.querySelector('#restoreLocal').value,
     );
     assert.equal(await read(p, id), saved);
+    await p.click('#secureBackup summary');
+    const separate = 'different synthetic backup secret';
+    await p.fill('#backupPass', separate);
+    await p.fill('#backupRepeat', separate);
+    const [locked] = await Promise.all([
+      p.waitForEvent('download'),
+      p.click('#protectExport'),
+    ]);
+    const protectedFile = readFileSync(await locked.path());
+    assert.ok(!protectedFile.includes('private-synthetic'));
+    assert.ok(!protectedFile.includes(JSON.parse(saved).journal.box));
+    await p.evaluate((k) => localStorage.removeItem(k), id);
+    await p.fill('#backupPass', separate);
+    await p.setInputFiles('#protectFile', {
+      name: 'locked.json',
+      mimeType: 'application/json',
+      buffer: protectedFile,
+    });
+    await p.click('#protectRestore');
+    await p.waitForFunction(
+      () => !document.querySelector('#protectRestore').disabled,
+    );
+    assert.equal(await read(p, id), saved);
     await visit();
+    await unlock(p, separate);
+    assert.ok(await p.isHidden('#journalEditor'));
     await unlock(p);
     assert.ok((await p.textContent(list)).includes(marker));
   }

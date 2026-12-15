@@ -22,7 +22,16 @@ los datos del navegador para intentar desbloquearlos.
 
 ## Copia, migración y vuelta a una versión anterior
 
-- La copia completa de Mi privacidad conserva el cifrado de cada diario protegido.
+- En **Mi privacidad → Copia local cifrada**, escribí y repetí una frase
+  distinta a la del diario. Tocá **Descargar copia cifrada** y guardá el
+  archivo personal-locked.json y las frases por separado. Se cifra también
+  el resto de las notas en el archivo. Para recuperar, en la misma sección
+  ingresá solo la frase de la copia, elegí el archivo, tocá **Restaurar
+  copia cifrada** y confirmá. El perfil conserva sus registros. Un conflicto
+  cancela la importación y un fallo de espacio permite reintentar. Comprobá
+  el resultado en un perfil vacío antes de cambiar de dispositivo. No se
+  exportan secretos de sesión, credenciales de avisos ni consentimiento.
+- **Exportar sin cifrar el archivo** conserva el cifrado de cada diario protegido.
   Los demás datos pueden ser legibles. Conservá el archivo fuera de carpetas
   compartidas o sincronizadas. Las copias antiguas no cambian al cifrar el diario.
   El traslado de actividades no incluye el diario.
@@ -33,11 +42,30 @@ los datos del navegador para intentar desbloquearlos.
 - No abrir perfiles migrados con versiones antiguas. No comprenden el formato
   y podrían sobrescribirlo. Para volver atrás conservar la versión lectora
   y una copia protegida. No hacer downgrade de datos automáticamente.
-- La app no sube diarios al servidor. No cifra los ejercicios, notas de otras
+- La app no sube diarios al servidor. En el perfil no cifra los ejercicios, notas de otras
   secciones, planes, finanzas ni el contenido anterior de descargas o respaldos
   del sistema. No se garantiza el borrado físico de bloques anteriores.
 
+## Qué se puede recuperar
+
+Una copia cifrada no desbloquea un diario protegido si se pierde la frase
+del diario. Una segunda copia con otra frase solo protege contra pérdida
+de la frase del archivo. No hay llave del administrador ni recuperación por
+correo. Una posible versión futura podría envolver una clave aleatoria de
+datos dos veces, con la frase y con una clave de rescate aleatoria que solo
+la persona guardaría fuera del dispositivo. Exige migración voluntaria con
+verificación, revisión independiente, prueba de rotación y tratamiento de
+copias antiguas. No se activó ese formato. Para otras notas habría que
+separar cada editor de los campos del plan antes de cifrar en el perfil.
+
 ## Revisión técnica
+
+El archivo bl-backup-1 usa el mismo motor local con una sal independiente,
+IV aleatorio y contexto autenticado bl-journal-1:bl-backup-1. Se verifica
+el cifrado antes de descargar y el esquema de registros antes de restaurar.
+Máximo de archivo cifrado de 24 MiB y sin cifrar de 12 MiB. Nada se recorta.
+Una copia demasiado grande o con campos desconocidos no se exporta cifrada.
+No hay descarga automática en claro ante un error.
 
 Cada registro guarda el campo journal en el mismo lugar que antes. Una lista
 es el formato histórico. El formato bl-journal-1 utiliza Web Crypto con
