@@ -98,3 +98,10 @@ y axe-core, y check.sql solo en D1 de laboratorio. El control de origen y
 las claves del piloto son obligatorios. Generar credenciales reales solo
 bajo custodia del titular y con autorización explícita. Nunca apuntar el
 paquete público al Worker de ensayo ni distribuir binarios sin aprobación.
+
+Para copias cifradas ensayar alteración, rechazo, doble protección y retorno
+al lector compatible con tests/stability-browser.cjs --from-stable. No usar
+#23 como lector sobre perfiles cifrados. Mantener el piloto con una plaza
+por defecto. Para cambios en android/ compilar assembleDebug y bundleDebug
+y ejecutar sh verify.sh desde esa carpeta según docs/android-release.md.
+No subir artefactos binarios ni claves. Separar instalación de compilación.

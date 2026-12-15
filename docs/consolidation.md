@@ -1,5 +1,21 @@
 # Consolidación de estabilidad · 14 de diciembre de 2026
 
+## Retorno de lectores con diarios protegidos
+
+Se verificó un bundle local con historial completo de main y
+[71a16fb](https://github.com/caye2404/betofflife/tree/71a16fb3f36de8854444d6615eb63708c09e5e90).
+En el ensayo `node tests/stability-browser.cjs --from-stable` se rechazó
+#23 como lector de diarios protegidos y se comprobó el ciclo de cifrar,
+abrir con 71a16fb, editar el plan y volver a abrir con el lector nuevo con
+idéntico contenido cifrado. El ciclo de retorno de formato se ejecuta sin
+SW y la transición de caché desde #23 se ensaya por separado. No utilizar
+#23 directamente para salir de un incidente con perfiles migrados.
+
+71a16fb puede leer el diario pero no la nueva copia cifrada. Conservar el
+lector de copias y una ruta de restauración en cualquier corrección. Si
+falla el piloto, detener altas y envíos conservando baja y limpieza compatible.
+Una reversión de interfaz no autoriza cambios en la base ni en el Worker.
+
 Rama de revisión `integration/stability-20261214`. Se partió de la misma punta
 que main, `8b3537838dadd8458498cc87164539ab2112d8b0`, con #23 ya integrada.
 AGENTS.md, ROADMAP.md y SECURITY.md se incorporan con la cadena. Los commits

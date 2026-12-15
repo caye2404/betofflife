@@ -1,5 +1,12 @@
 # Historial
 
+## Ensayo privado desde 71a16fb
+
+- Worker de una plaza por defecto, comprobación de esquema y custodia de claves.
+- Copia local cifrada opcional en tres idiomas y ensayo de vuelta al lector
+  compatible con el diario protegido.
+- Proyecto Android de prueba con verificación de APK y AAB locales.
+
 ## Estabilización previa al lanzamiento
 
 - Comprobación del par VAPID y origen aislado. Verificación D1 de solo lectura.

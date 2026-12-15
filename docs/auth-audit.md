@@ -90,5 +90,5 @@ Fuentes oficiales consultadas
 [sesiones](https://supabase.com/docs/guides/auth/sessions),
 [Google](https://supabase.com/docs/guides/auth/social-login/auth-google),
 [permisos de Data API](https://supabase.com/docs/guides/api/securing-your-api).
-Revalidar antes de contratar o activar. No se consultó el costo de una cuenta
-concreta ni se reservó cupo.
+Revalidar antes de contratar o activar. La consulta posterior de solo lectura dio un estimado mensual de cero
+para un proyecto nuevo. No confirma disponibilidad efectiva ni reserva de cupo.

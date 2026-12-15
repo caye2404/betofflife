@@ -1,13 +1,27 @@
 # Prioridades de BetOffLife
 
+## Desde 71a16fb · sin cambios en producción
+
+- En la rama se limita el alta piloto a una plaza por defecto. Verificados el
+  envío sintético en workerd y la baja. Pendientes la inspección de Cloudflare,
+  origen privado, autorización del despliegue y prueba real en Android.
+- [Copia local cifrada](docs/journal.md) disponible en revisión. Ensayada
+  la vuelta al lector 71a16fb. Evaluada una clave de rescate personal,
+  pendiente de diseño auditado. Sin acceso del administrador. Otras notas
+  del perfil siguen sin cifrar fuera del archivo.
+- Dos cuentas y recuperación probadas en local. Google simulado. Continúan
+  pendientes cupo real exclusivo, autorización y dominio para SMTP sin costo,
+  retención aprobada y pruebas con el proveedor. Ver [pasos](docs/caye-auth.md).
+
 ## Estabilización y auditoría previa a cualquier fusión
 
 Funciones nuevas en pausa. Los ocho PR de #15 a #22 ya son antecesores de
 #24 junto con #23. No volver a integrarlos. La rama de revisión conserva la
 ayuda sin JavaScript y el uso anónimo. El [ensayo del teléfono](docs/phone-pilot.md)
 necesita verificar en el panel el entorno exclusivo y obtener autorización.
-La [arquitectura Android](docs/android-release.md) queda preparada para evaluar
-tras la estabilización, sin APK ni AAB firmado. Para publicar faltan pruebas
+La [compilación Android](docs/android-release.md) genera APK y AAB de prueba
+firmados para depuración. Falta la asociación con un origen propio y una firma
+de distribución separada. Para publicar faltan pruebas
 físicas, revisión independiente y autorización expresa. No habilitar identidad,
 piloto o distribución al fusionar código.
 

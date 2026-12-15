@@ -1,5 +1,32 @@
 # Estado técnico · 2026-12-15
 
+## Ronda desde 71a16fb · entorno aislado
+
+- Inventario inicial de 87 archivos contra main revisado automáticamente
+  por sintaxis de JavaScript, referencias relativas en Markdown, patrones de
+  credenciales, integridad de lockfiles y marcadores de conflicto según tipo.
+  Revisión específica de RLS, sesiones, recuperación, diario y admisión push.
+  La revisión independiente sigue pendiente.
+- Local en Chromium con datos sintéticos pasaron 303 controles estáticos,
+  54 combinaciones móviles y 54 offline, 55 comprobaciones automatizadas de
+  accesibilidad incluida la sección de copia abierta, 19 páginas del paquete
+  aislado y seis entradas táctiles sin red. La copia rechaza modificación,
+  frase incorrecta y conflicto. Se probó cancelación y reintento tras cuota.
+- Pasaron las 26 pruebas de avisos y 21 de cuenta. En Docker pasaron registro,
+  OTP, aislamiento y RLS, revocación, recuperación, baja y cascada con un segundo
+  usuario intacto. Google PKCE con transporte simulado. La configuración HTTPS
+  externa no está disponible. npm audit dio cero hallazgos en tres paquetes
+  Node. No es un certificado de seguridad ni un análisis de dependencias Android.
+- Wrangler sin publicación y D1 local pasaron con recepción sintética ES/EN/PT.
+  Se distinguió la tabla interna _cf_METADATA de tablas ajenas. Una prueba de
+  aislamiento de bajas configura explícitamente dos plazas. El valor por
+  defecto del piloto sigue siendo una plaza.
+- [Android](docs/android-release.md) compiló con Gradle 8.13, JDK 21 y API 36.
+  Se repitió la compilación offline. Verificados APK v1/v2 con apksigner,
+  lanzador, paquete, permisos y AAB debug con bundletool 1.18.2. Avisos de
+  Gradle sobre deprecaciones, Platform Tools ausente y metadatos META-INF
+  sin cobertura de la firma JAR. Sin dispositivo, instalación ni distribución.
+
 ## Auditoría de estabilización del PR #24 · 15 de diciembre
 
 - main en `8b3537838dadd8458498cc87164539ab2112d8b0` y rama inicial en

@@ -1,5 +1,20 @@
 # Seguridad y privacidad
 
+## Revisión desde 71a16fb
+
+- No desplegar el Worker de ejemplo. Su cron puede hacer mantenimiento aun
+  con entregas desactivadas. Verificar vinculación y uso exclusivo por separado.
+  El límite de una plaza controla admisiones, no la identidad del teléfono.
+  No enviar el código de invitación por chat ni incluirlo en archivos web.
+- [Copias cifradas](docs/journal.md) con verificación local antes de descargar.
+  Las notas fuera del diario permanecen legibles en el perfil. El formato
+  nuevo requiere el lector actualizado. Mantener una copia externa y no
+  volver a #23 sobre datos migrados. El check de compatibilidad es un ensayo,
+  no una barrera contra instalar una compilación antigua a mano.
+- El APK de depuración abre la web estable en el navegador. No autenticar
+  una app mediante el origen GitHub Pages compartido. Su firma provisional
+  no habilita Digital Asset Links, Play ni distribución. No usar datos reales.
+
 ## Bloqueos de publicación
 
 Para el piloto, exigir origen HTTPS explícito y exclusivo fuera de GitHub

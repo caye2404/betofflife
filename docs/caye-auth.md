@@ -7,6 +7,8 @@ GitHub o capturas.
 
 ## Antes de crear un proyecto
 
+La consulta de solo lectura del 15 de diciembre estimó cero por mes.
+No se identificó ningún proyecto exclusivo disponible para BetOffLife.
 La consulta de costo es orientativa. El cupo efectivo y la cuota disponible se
 confirman en el panel. No avances si aparece un precio, si falta cupo o si
 exige facturación. [Comparación de remitentes y pasos de correo](mail-lab.md).

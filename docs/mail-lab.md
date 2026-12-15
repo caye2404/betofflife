@@ -15,9 +15,11 @@ personalizado de Auth configurado en el panel parte de 30 mensajes por hora.
 Verificar Authentication → Rate Limits. La baja se envía directamente y no
 pasa por ese contador. Ni una cuota nominal ni una respuesta SMTP garantizan entrega.
 
-**Decisión para la prueba.** Con un dominio ya controlado y autorización, evaluar
-primero Resend por SMTP para destinatarios de prueba acotados si se acepta su
-retención. Comparar Brevo si se necesita más margen diario y se verifica el
+**Decisión para la prueba.** Mantener Mailpit aislado ahora. Para un piloto externo
+reducido se eligió Resend Free por SMTP, condicionado a dominio disponible
+sin gasto, aceptación de retención y autorización. Su cuota menor basta para
+un ensayo acotado y la configuración permite restringir envío al dominio.
+Evitar la cola adicional de Brevo por la vigencia breve de los códigos. Comparar Brevo si se necesita más margen diario y se verifica el
 comportamiento de su cola. Confirmar con ambos el uso permitido, tratamiento de
 metadatos de salud, regiones, supresión, acceso a cuerpos y registros, rebotes,
 contrato y transferencias. Si no es posible eliminar el seguimiento o limitar
