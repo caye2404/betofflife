@@ -1,4 +1,11 @@
-# Estado técnico · 2026-12-15
+# Estado técnico · recuperación Android
+
+## Rama chatgpt/android-recovery
+
+- Base de integración `0997f179cb31af4f191a23554b296edcc69b2ff9`. El titular informó instalación del APK previo y cierre inmediato. Sin logcat ni inspección del binario, no se ha confirmado la causa raíz.
+- Pantalla nativa de arranque con apertura explícita de una URL HTTPS fija, sin reenviar intent externo y con mensaje de error local ES/EN/PT. Versión 0.2, mismo paquete. Sin WebView, datos nuevos ni migración. El sitio abierto sigue siendo la web estable.
+- El entorno de esta intervención no dispone de Android SDK, Gradle ni adb; no se ha compilado ni instalado la corrección. Las pruebas de Codex siguientes son históricas. No hay binario nuevo, distribución ni despliegue. Ver [protocolo](docs/android-release.md).
+
 
 ## Ronda desde 71a16fb · entorno aislado
 
