@@ -1,5 +1,14 @@
 # Android de prueba · BetOffLife Preview
 
+## Recuperación de arranque · rama chatgpt/android-recovery
+
+El titular informó que el APK anterior se cierra al abrirlo en su teléfono. Sin logcat no se conoce la causa raíz. Esta rama de diagnóstico parte de `0997f17` y usa una Activity nativa con pantalla persistente, acción explícita de apertura HTTPS y mensaje recuperable si no hay navegador. La ruta TWA anterior queda preservada en el historial y la rama de Codex; no se activa sobre el origen compartido. La versión es `0.2-recovery-preview` (versionCode 2), mismo paquete. No incorpora la web de integración al APK, no agrega permisos, ni borra datos ni usa WebView.
+
+Prueba requerida en un dispositivo autorizado: abrir el icono y confirmar que la pantalla permanece visible; pulsar Abrir BetOffLife, volver desde el navegador y repetir; comprobar error recuperable sin navegador, ES/EN/PT, TalkBack, ampliación de texto y modo avión con caché ya instalada. Usar un perfil sintético. Si se necesita logcat, capturar solo la excepción y la pila de este paquete, sin datos personales. No desinstalar por una firma distinta. Compilación e instalación de esta corrección aún pendientes; no presentar los binarios anteriores como esta versión.
+
+## Implementación anterior de referencia (0997f17)
+
+
 En [android/](../android/) hay un proyecto Gradle independiente. Usa Android
 Browser Helper 2.6.2 para iniciar una Trusted Web Activity. Abre la versión
 estable de https://caye2404.github.io/betofflife/ y descarta datos externos
