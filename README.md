@@ -1,5 +1,40 @@
 # BetOffLife · CayeLab
 
+**Free, voluntary and international tools for gambling recovery.**
+
+[Open BetOffLife](https://caye2404.github.io/betofflife/) · [CayeLab](https://github.com/caye2404)
+
+English · Español · Português
+
+## Mission
+
+Provide free, accessible tools that support people affected by gambling problems, without requiring an account for essential help. No advertising, commercial tracking or mandatory payments. This is an educational support project, not a medical treatment or emergency service.
+
+## Release status
+
+| Area | Public version / development |
+| --- | --- |
+| Web app | Public development preview, v0.22 |
+| Essential support and exercises | Available in the public web version |
+| Local progress | Available; public-version data is not encrypted by the app |
+| Offline and accessibility | Automated coverage exists; complete real-device review is pending |
+| Accounts, encrypted journals and push | Under review in [PR #24](https://github.com/caye2404/betofflife/pull/24); not released |
+| Android | Experimental development; installation and runtime validation pending |
+| Community and professional network | Not available |
+
+The default branch and the public application must not be confused with unreleased integration work. Indefinite reminders, when released, must be voluntary, pausable, resumable and cancellable without losing personal progress.
+
+## Get started
+
+Use the web link above to explore the public preview. For local development, serve the static site over HTTPS or an appropriate local development server. Avoid real sensitive data when testing.
+
+**ES:** herramientas gratuitas y voluntarias de acompañamiento, sin registro obligatorio.  
+**PT:** ferramentas gratuitas e voluntárias de apoio, sem cadastro obrigatório.
+
+## Technical documentation and history
+
+The existing documentation below is preserved. Version notes describe development milestones, not an authorization to deploy or enable external services.
+
 Free, open-source gambling recovery tools. Development preview v0.22, not a clinical treatment or emergency service.
 
 - International entrance and essential recovery tools: Spanish, English, Portuguese.
@@ -75,3 +110,4 @@ Care uses scalable body and heading text, wrapping controls and reduced panel pa
 
 ### Offline root entry
 The scoped site root now falls back to the cached index page when offline, including language query parameters. Unknown paths retain the offline error response. Browser regression covers ES/EN/PT root entry after cache installation.
+
