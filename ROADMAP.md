@@ -1,5 +1,10 @@
 # Prioridades de BetOffLife
 
+## Recuperación Android · rama independiente
+
+- Incidencia física informada: cierre inmediato al abrir el APK anterior.
+- En `chatgpt/android-recovery` se implementa una pantalla nativa de diagnóstico con apertura explícita de la web estable, error recuperable e interfaz ES/EN/PT. Se conserva la rama de Codex y se aplaza TWA verificada hasta disponer de origen exclusivo. Causa raíz, compilación, firma e instalación de la corrección pendientes. Ver [Android](docs/android-release.md). Sin despliegue ni distribución.
+
 ## Desde 71a16fb · sin cambios en producción
 
 - En la rama se limita el alta piloto a una plaza por defecto. Verificados el
