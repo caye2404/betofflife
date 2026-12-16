@@ -1,0 +1,62 @@
+name: Android recovery build
+on:
+  push:
+    branches: [chatgpt/android-recovery]
+    paths:
+      - 'android/**'
+      - '.github/workflows/android-recovery.yml'
+permissions:
+  contents: read
+concurrency:
+  group: android-recovery-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  compile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      GRADLE_USER_HOME: ${{ runner.temp }}/betofflife-gradle
+      ANDROID_USER_HOME: ${{ runner.temp }}/betofflife-android
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Prepare isolated toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          export JAVA_HOME="${JAVA_HOME_21_X64:?JDK 21 unavailable}"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          java -version
+          sdkmanager "platforms;android-36" "build-tools;35.0.0"
+          cd "$RUNNER_TEMP"
+          curl --fail --silent --show-error --location --retry 2 https://services.gradle.org/distributions/gradle-8.13-bin.zip -o gradle-8.13-bin.zip
+          curl --fail --silent --show-error --location --retry 2 https://services.gradle.org/distributions/gradle-8.13-bin.zip.sha256 -o gradle.sha256
+          printf '%s  gradle-8.13-bin.zip\n' "$(cat gradle.sha256)" | sha256sum --check
+          unzip -q gradle-8.13-bin.zip
+      - name: Compile debug APK and AAB
+        shell: bash
+        working-directory: android
+        run: |
+          set -euo pipefail
+          export JAVA_HOME="${JAVA_HOME_21_X64:?}"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          "$RUNNER_TEMP/gradle-8.13/bin/gradle" --no-daemon --max-workers=2 assembleDebug bundleDebug
+      - name: Verify package and debug signature
+        shell: bash
+        working-directory: android
+        run: |
+          set -euo pipefail
+          apk=build/outputs/apk/debug/BetOffLife-debug.apk
+          aab=build/outputs/bundle/debug/BetOffLife-debug.aab
+          tools="${ANDROID_HOME:?}/build-tools/35.0.0"
+          test -s "$apk"
+          test -s "$aab"
+          "$tools/apksigner" verify --verbose "$apk"
+          "$tools/aapt" dump badging "$apk" | grep -F "package: name='com.cayelab.betofflife.preview' versionCode='2'"
+          "$tools/aapt" dump badging "$apk" | grep -F "launchable-activity: name='com.cayelab.betofflife.preview.StartActivity'"
+          "$tools/aapt" dump badging "$apk" | grep -F "targetSdkVersion:'36'"
+          permissions=$("$tools/aapt" dump permissions "$apk" | grep '^uses-permission' || true)
+          test "$permissions" = "uses-permission: name='com.cayelab.betofflife.preview.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'"
+          sha256sum "$apk" "$aab"
+          echo "Compile/signature checks only. No installation or runtime verification. No binaries uploaded."
