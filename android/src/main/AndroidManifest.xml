@@ -6,10 +6,6 @@
         android:allowBackup="false" android:usesCleartextTraffic="false"
         android:theme="@style/Launch">
         <activity android:name=".StartActivity" android:exported="true">
-            <meta-data android:name="android.support.customtabs.trusted.DEFAULT_URL"
-                android:value="https://caye2404.github.io/betofflife/" />
-            <meta-data android:name="android.support.customtabs.trusted.STATUS_BAR_COLOR"
-                android:resource="@color/mint" />
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
